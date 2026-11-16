@@ -25,10 +25,15 @@ public class Fish {
     public double getSize(){return size;}
     public String getBait(){return bait;}
 
+    public String toString()
+    {
+        return "Species:" + species + " |Weight:" + weight + " |Size:" + size + " |Bait:" + bait;
+    }
+
 //    // Data validation
     private void dataValidation(Species species,double weight,double size,String bait)
     {
-//        if(weight <= 0 || weight > MAX_WEIGHT_LBS) throw new IllegalArgumentException("Weight has to be between 1 and 100");
+//        if(weight <= 0.1 || weight > MAX_WEIGHT_LBS) throw new IllegalArgumentException("Weight has to be between 1 and 100");
 
 
     }
