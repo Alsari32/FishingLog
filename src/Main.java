@@ -2,7 +2,7 @@ void main()
 {
     Species[] allSpecies = Species.values();
     try {
-        Fish fish = new Fish(allSpecies[2],100,7,"worm");
+        Fish fish = new Fish(allSpecies[2],Double.NaN,Double.NaN,"   worm   ");
         System.out.println(fish);
     }
     catch (IllegalArgumentException e)

@@ -20,7 +20,7 @@ public class Fish {
         this.species = species;
         this.weightLbs = weightLbs;
         this.sizeInches = sizeInches;
-        this.bait = bait;
+        this.bait = bait.strip();
     }
 
     //getters//we will not be using setters
@@ -39,9 +39,9 @@ public class Fish {
     {
         if(species == null) throw new IllegalArgumentException("Choose a species");
 
-        if(weightLbs < MIN_WEIGHT_LBS || weightLbs > MAX_WEIGHT_LBS) throw new IllegalArgumentException("Weight has to be between " + MIN_WEIGHT_LBS + " and " + MAX_WEIGHT_LBS + " pounds");
+        if(Double.isNaN(weightLbs) || weightLbs < MIN_WEIGHT_LBS || weightLbs > MAX_WEIGHT_LBS) throw new IllegalArgumentException("Weight has to be between " + MIN_WEIGHT_LBS + " and " + MAX_WEIGHT_LBS + " Pounds");
 
-        if(sizeInches < MIN_SIZE_IN || sizeInches > MAX_SIZE_IN) throw new IllegalArgumentException("Size has to be between " + MIN_SIZE_IN + " and " + MAX_SIZE_IN + " Inches");
+        if(Double.isNaN(sizeInches) || sizeInches < MIN_SIZE_IN || sizeInches > MAX_SIZE_IN) throw new IllegalArgumentException("Size has to be between " + MIN_SIZE_IN + " and " + MAX_SIZE_IN + " Inches");
 
         if(bait == null || bait.isBlank()) throw new IllegalArgumentException("Bait can not be empty");
 
