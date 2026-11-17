@@ -1,10 +1,17 @@
 void main()
 {
     Species[] allSpecies = Species.values();
+    try {
+        Fish fish = new Fish(allSpecies[2],100,7,"worm");
+        System.out.println(fish);
+    }
+    catch (IllegalArgumentException e)
+    {
+        System.out.println(e.getMessage());
+    }
 
-    Fish fish = new Fish(allSpecies[2],32,10,"worm");
 
-    System.out.println(fish);
+
     System.out.println(allSpecies[5]);
 
     for (int i = 0; i < allSpecies.length; i++) {
