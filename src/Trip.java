@@ -35,4 +35,11 @@ public class Trip
     public String getLocation(){return location;}
 
     public LocalDate getDate() {return date;}
+
+    public int getFishCount(){return fish.size();}
+
+    public List<Fish> getFish()
+    {
+        return List.copyOf(fish);
+    }
 }

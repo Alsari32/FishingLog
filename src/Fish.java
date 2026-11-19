@@ -7,10 +7,10 @@ public class Fish {
     private static final double MAX_SIZE_IN = 80.0;
     private static final double MIN_SIZE_IN = 6;
 
-    final private Species species;
-    final private double weightLbs;
-    final private double sizeInches;
-    final private String bait;
+    private final Species species;
+    private final double weightLbs;
+    private final double sizeInches;
+    private final String bait;
 
     //Constructor
     public Fish(Species species, double weightLbs, double sizeInches, String bait)
@@ -24,6 +24,7 @@ public class Fish {
     }
 
     //getters//we will not be using setters
+
     public Species getSpecies(){return species;}
     public double getWeightLbs(){return weightLbs;}
     public double getSizeInches(){return sizeInches;}
