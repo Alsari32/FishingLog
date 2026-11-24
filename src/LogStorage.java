@@ -2,8 +2,8 @@ import java.util.List;
 
 public interface LogStorage
 {
-    void Save(List<Trip> trips);
+    void save(List<Trip> trips);
 
-    List<Trip> Load();
+    List<Trip> load();
 
 }

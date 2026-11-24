@@ -18,13 +18,13 @@ public class FishingLog
     {
         if(newTrip == null) throw new IllegalArgumentException("Trip is missing");
         trips.add(newTrip);
-        storage.Save(List.copyOf(trips));
+        storage.save(List.copyOf(trips));
     }
 
     public void load()
     {
         trips.clear();
-        trips.addAll(storage.Load());
+        trips.addAll(storage.load());
     }
 
     public List<Trip> getAllTrips()
