@@ -33,3 +33,5 @@ bin/
 .idea/
 out/
 *.iml
+
+log.json
