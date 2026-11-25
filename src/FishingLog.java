@@ -14,17 +14,16 @@ public class FishingLog
         this.storage = storage;
     }
 
+    private void dataValidation(LogStorage storage)
+    {
+        if(storage == null) throw new IllegalArgumentException("Storage is missing");
+    }
+
     public void addTrip(Trip newTrip)
     {
         if(newTrip == null) throw new IllegalArgumentException("Trip is missing");
         trips.add(newTrip);
-        storage.Save(List.copyOf(trips));
-    }
-
-    public void load()
-    {
-        trips.clear();
-        trips.addAll(storage.Load());
+        storage.save(List.copyOf(trips));
     }
 
     public List<Trip> getAllTrips()
@@ -32,9 +31,10 @@ public class FishingLog
         return List.copyOf(trips);
     }
 
-    private void dataValidation(LogStorage storage)
+    public void load()
     {
-        if(storage == null) throw new IllegalArgumentException("Storage is missing");
+        trips.clear();
+        trips.addAll(storage.load());
     }
 
 }
