@@ -34,7 +34,7 @@ public class Stats
             int soFar = counts.getOrDefault(place,0);//find the value next to the key
             counts.put(place,soFar + t.getFishCount());
         }
-        String best = null;
+        String bestLocation = null;
         int bestCount = 0;
 
         for (Map.Entry<String, Integer> entry : counts.entrySet())
@@ -45,11 +45,41 @@ public class Stats
             if(amount > bestCount)
             {
                 bestCount = amount;
-                best = name;
+                bestLocation = name;
+            }
+        }
+        return bestLocation;
+    }
+
+    public String bestBait()
+    {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+
+        for(Trip t : fishingLog.getAllTrips())
+        {
+            for(Fish f : t.getFish())
+            {
+                String bait = f.getBait().toLowerCase();
+                int soFar = counts.getOrDefault(bait,0);
+                counts.put(bait,soFar + 1);
             }
         }
 
-        return best;
+        String bestBait = null;
+        int bestCount = 0;
+
+        for(Map.Entry<String, Integer> entry : counts.entrySet())
+        {
+            String name = entry.getKey();
+            int amount = entry.getValue();
+
+            if(amount > bestCount)
+            {
+                bestCount = amount;
+                bestBait = name;
+            }
+        }
+        return bestBait;
 
     }
 
