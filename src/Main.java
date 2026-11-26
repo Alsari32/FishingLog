@@ -4,43 +4,28 @@ import java.time.LocalDate;
 public class Main{
     public static void main(String[] args)
     {
-        JsonLogStorage storage = new JsonLogStorage(Path.of("log.json"));
+        InMemoryLogStorage storage = new InMemoryLogStorage();
 
         FishingLog fishingLog = new FishingLog(storage);
 
+        Stats stat = new Stats(fishingLog);
 
-        try {
-            fishingLog.load();
-        }
-        catch (RuntimeException e)
-        {
-            System.out.println(e.getMessage());
-            return;
-        }
-
-        Species[] allSpecies = Species.values();
-
-        Fish fish = new Fish(allSpecies[7],200,55,"worm");
+        System.out.println(stat.totalFish());//First test No trips
 
         Trip trip = new Trip("isle", LocalDate.of(2025, 10, 10));
-        trip.addFish(fish);
-
         fishingLog.addTrip(trip);
+        System.out.println(stat.totalFish());//Second Test One trip No Fish
 
-        for (Trip t : fishingLog.getAllTrips())
-        {
-            // print this trip's location and date
-            System.out.println(t.getLocation());
-            System.out.println(t.getDate());
+        Species[] allSpecies = Species.values();
+        Fish fish = new Fish(allSpecies[7],200,55,"worm");
+        trip.addFish(fish);
+        System.out.println(stat.totalFish());//Third Test One trip One Fish
 
-
-            for (Fish f : t.getFish())
-            {
-                System.out.println(f);
-            }
-        }
-
-        System.out.println(fishingLog.getAllTrips().size());
+        Trip trip1 = new Trip("park saint", LocalDate.of(2025, 10, 10));
+        Fish fish1 = new Fish(allSpecies[4],200,55,"worm");
+        trip1.addFish(fish1);
+        fishingLog.addTrip(trip1);
+        System.out.println(stat.totalFish());//Fourth Test Second Trip One Fish
 
     }
 }
