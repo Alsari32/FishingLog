@@ -30,16 +30,10 @@ public class Main extends Application {
             return;
         }
 
+        AddTripScreen tripScreen = new AddTripScreen(fishingLog);
 
 
-
-
-
-
-
-
-
-        VBox root = new VBox();
+        VBox root = tripScreen.getView();
         Scene scene = new Scene(root, 800, 600);
 
         stage.setTitle("Fishing Log");
