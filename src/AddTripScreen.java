@@ -6,6 +6,8 @@ import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
+import java.time.LocalDate;
+
 public class AddTripScreen
 {
     private final FishingLog fishingLog;
@@ -21,7 +23,7 @@ public class AddTripScreen
         TextField txtLocation = new TextField();
 
         Label lblDate = new Label("Date");
-        DatePicker date = new DatePicker();
+        DatePicker datePicker = new DatePicker();
 
         Label lblSpecies = new Label("Species:");
         ComboBox<Species> cbSpecies = new ComboBox<>();
@@ -36,9 +38,15 @@ public class AddTripScreen
         Label lblBait = new Label("Bait:");
         TextField txtBait = new TextField();
 
+        //----------- Buttons --------------------
+
         Button btnAddFish = new Button("Add Fish");
 
         Button btnRemoveFish = new Button("Remove Fish");
+
+        Button btnSaveTrip = new Button("Save Trip");
+
+
 
         // ---------------- TABLE ----------------------
 
@@ -92,7 +100,6 @@ public class AddTripScreen
 
                 Fish fish = new Fish(species,weight,size,bait);
                 pendingFish.add(fish);
-                System.out.println("Success");
 
             } catch (NumberFormatException e)
             {
@@ -107,6 +114,8 @@ public class AddTripScreen
                 alert.showAndWait();
             }
         });
+
+        // --------------------- Remove FISH BUTTON -------------------
 
         btnRemoveFish.setOnAction(event ->{
 
@@ -124,14 +133,54 @@ public class AddTripScreen
             }
         });
 
+        // --------------------- SAVE TRIP BUTTON -------------------
+
+        btnSaveTrip.setOnAction(actionEvent -> {
+
+            try {
+                String location = txtLocation.getText();
+                LocalDate date = datePicker.getValue();
+
+                Trip trip = new Trip(location, date);
+
+                for (Fish f : pendingFish) {
+                    trip.addFish(f);
+                }
+
+                fishingLog.addTrip(trip);
+
+                //Clear form
+                txtLocation.clear();
+                datePicker.setValue(null);
+                cbSpecies.setValue(null);
+                txtWeight.clear();
+                txtSize.clear();
+                txtBait.clear();
+                pendingFish.clear();
+
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setTitle("Trip");
+                alert.setHeaderText(null); // Hides the large header area for a cleaner look
+                alert.setContentText("Trip was saved");
+                alert.showAndWait();
+
+
+
+            } catch (IllegalArgumentException e) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setContentText(e.getMessage());
+                alert.showAndWait();
+            }
+        });
+
 
         //-----------------------   LAYOUT -----------------
 
         VBox layout = new VBox(5);
         layout.setAlignment(Pos.CENTER_LEFT);
-        layout.getChildren().addAll(lblLocation, txtLocation,lblDate,date,lblSpecies,cbSpecies,
-                lblWeight,txtWeight,lblSize,txtSize,lblBait,txtBait,btnAddFish,btnRemoveFish,
-                tblFish
+        layout.getChildren().addAll(lblLocation, txtLocation,lblDate,datePicker,lblSpecies,cbSpecies,
+                lblWeight,txtWeight,lblSize,txtSize,lblBait,
+                txtBait,btnAddFish,btnRemoveFish,btnSaveTrip,tblFish
         );
         txtLocation.setMaxWidth(250);
         txtWeight.setMaxWidth(250);
