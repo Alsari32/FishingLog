@@ -1,3 +1,7 @@
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -34,6 +38,47 @@ public class AddTripScreen
 
         Button btnAddFish = new Button("Add Fish");
 
+        // ---------------- TABLE ----------------------
+
+        ObservableList<Fish> pendingFish = FXCollections.observableArrayList();
+        TableView<Fish> tblFish = new TableView<>(pendingFish);
+        tblFish.setPrefHeight(150);
+
+        //-------------------- Species COLUMN --------------
+
+        TableColumn<Fish, String> colSpecies = new TableColumn<>("Species");
+        colSpecies.setCellValueFactory(data ->
+                new SimpleStringProperty(data.getValue().getSpecies().toString()));
+        tblFish.getColumns().add(colSpecies);
+        colSpecies.setPrefWidth(100);
+
+        // --------------------------- Weight COLUMN ---------------
+
+        TableColumn<Fish,Double> colWeight = new TableColumn<>("Weight (lbs)");
+        colWeight.setCellValueFactory(data ->
+                new SimpleObjectProperty<>(data.getValue().getWeightLbs()));
+        tblFish.getColumns().add(colWeight);
+        colWeight.setPrefWidth(100);
+
+        // --------------------------- Size COLUMN ---------------
+
+        TableColumn<Fish,Double> colSize = new TableColumn<>("Size (in)");
+        colSize.setCellValueFactory(data ->
+                new SimpleObjectProperty<>(data.getValue().getSizeInches()));
+        tblFish.getColumns().add(colSize);
+        colSize.setPrefWidth(100);
+
+        //-------------------- Bait COLUMN --------------
+
+        TableColumn<Fish, String> colBait = new TableColumn<>("Bait");
+        colBait.setCellValueFactory(data ->
+                new SimpleStringProperty(data.getValue().getBait()));
+        tblFish.getColumns().add(colBait);
+        colBait.setPrefWidth(100);
+
+
+        // --------------------- ADD FISH BUTTON -------------------
+
         btnAddFish.setOnAction(event ->{
 
             try {
@@ -43,7 +88,8 @@ public class AddTripScreen
                 double size = Double.parseDouble(txtSize.getText().trim());
                 String bait = txtBait.getText();
 
-                new Fish(species,weight,size,bait);
+                Fish fish = new Fish(species,weight,size,bait);
+                pendingFish.add(fish);
                 System.out.println("Success");
 
             } catch (NumberFormatException e)
@@ -60,12 +106,18 @@ public class AddTripScreen
                 alert.showAndWait();
             }
 
+
+
         } );
+
+
+        //-----------------------   LAYOUT -----------------
 
         VBox layout = new VBox(5);
         layout.setAlignment(Pos.CENTER_LEFT);
         layout.getChildren().addAll(lblLocation, txtLocation,lblDate,date,lblSpecies,cbSpecies,
-                lblWeight,txtWeight,lblSize,txtSize,lblBait,txtBait,btnAddFish
+                lblWeight,txtWeight,lblSize,txtSize,lblBait,txtBait,btnAddFish,
+                tblFish
         );
         txtLocation.setMaxWidth(250);
         txtWeight.setMaxWidth(250);
