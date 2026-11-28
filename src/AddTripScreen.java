@@ -38,6 +38,8 @@ public class AddTripScreen
 
         Button btnAddFish = new Button("Add Fish");
 
+        Button btnRemoveFish = new Button("Remove Fish");
+
         // ---------------- TABLE ----------------------
 
         ObservableList<Fish> pendingFish = FXCollections.observableArrayList();
@@ -98,17 +100,29 @@ public class AddTripScreen
                 alert.setContentText("Weight and size must be a numbers");
                 alert.showAndWait();
             }
-
             catch (IllegalArgumentException e)
             {
                 Alert alert = new Alert(Alert.AlertType.ERROR);
                 alert.setContentText(e.getMessage());
                 alert.showAndWait();
             }
+        });
 
+        btnRemoveFish.setOnAction(event ->{
 
+            Fish selectedFish = tblFish.getSelectionModel().getSelectedItem();
 
-        } );
+            if(selectedFish!= null)
+            {
+                pendingFish.remove(selectedFish);
+            }
+            else
+            {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setContentText("Select a fish to remove");
+                alert.showAndWait();
+            }
+        });
 
 
         //-----------------------   LAYOUT -----------------
@@ -116,7 +130,7 @@ public class AddTripScreen
         VBox layout = new VBox(5);
         layout.setAlignment(Pos.CENTER_LEFT);
         layout.getChildren().addAll(lblLocation, txtLocation,lblDate,date,lblSpecies,cbSpecies,
-                lblWeight,txtWeight,lblSize,txtSize,lblBait,txtBait,btnAddFish,
+                lblWeight,txtWeight,lblSize,txtSize,lblBait,txtBait,btnAddFish,btnRemoveFish,
                 tblFish
         );
         txtLocation.setMaxWidth(250);
