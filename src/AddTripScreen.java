@@ -6,6 +6,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
+import java.io.UncheckedIOException;
 import java.time.LocalDate;
 
 public class AddTripScreen
@@ -164,11 +165,16 @@ public class AddTripScreen
                 alert.setContentText("Trip was saved");
                 alert.showAndWait();
 
-
-
             } catch (IllegalArgumentException e) {
                 Alert alert = new Alert(Alert.AlertType.ERROR);
                 alert.setContentText(e.getMessage());
+                alert.showAndWait();
+            }
+
+            catch (UncheckedIOException e)
+            {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setContentText("The trip could not be saved. Please try again.");
                 alert.showAndWait();
             }
         });
