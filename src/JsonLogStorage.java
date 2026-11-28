@@ -59,9 +59,6 @@ public class JsonLogStorage implements LogStorage
             throw new IllegalStateException("log.json is damaged and could not be loaded", e);
         }
 
-
-
-
         return loadedTrips;
 
     }

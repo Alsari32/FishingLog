@@ -1,3 +1,5 @@
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -23,7 +25,16 @@ public class FishingLog
     {
         if(newTrip == null) throw new IllegalArgumentException("Trip is missing");
         trips.add(newTrip);
-        storage.save(List.copyOf(trips));
+
+        try {
+            storage.save(List.copyOf(trips));
+        }
+        catch (UncheckedIOException e)
+        {
+            trips.remove(newTrip);
+            throw e;
+        }
+
     }
 
     public List<Trip> getAllTrips()

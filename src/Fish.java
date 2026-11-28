@@ -38,7 +38,7 @@ public class Fish {
 //    // Data validation
     private void dataValidation(Species species,double weightLbs,double sizeInches,String bait)
     {
-        if(species == null) throw new IllegalArgumentException("Choose a species");
+        if(species == null) throw new IllegalArgumentException("Species is null, select a species");
 
         if(Double.isNaN(weightLbs) || weightLbs < MIN_WEIGHT_LBS || weightLbs > MAX_WEIGHT_LBS) throw new IllegalArgumentException("Weight has to be between " + MIN_WEIGHT_LBS + " and " + MAX_WEIGHT_LBS + " Pounds");
 
