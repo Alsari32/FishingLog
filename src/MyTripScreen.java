@@ -7,6 +7,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 public class MyTripScreen
 {
@@ -26,6 +28,8 @@ public class MyTripScreen
     public VBox getView()
     {
         Label lblMyTrip = new Label("My Trips");
+        lblMyTrip.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+        lblMyTrip.setCache(false);
 
         // ---------------- TABLE ----------------------
 
@@ -64,6 +68,17 @@ public class MyTripScreen
         Label lblDetailsTitle = new Label("Trip details");
         Label lblDetailsLocation = new Label("Location:");
         Label lblDetailsDate = new Label("Date:");
+
+        lblDetailsTitle.setFont(Font.font("Arial", FontWeight.BOLD, 15));
+        lblDetailsTitle.setCache(false);
+
+        lblDetailsLocation.setFont(Font.font("Arial", 15));
+        lblDetailsLocation.setCache(false);
+
+        lblDetailsDate.setFont(Font.font("Arial", 15));
+        lblDetailsDate.setCache(false);
+
+
 
 
 

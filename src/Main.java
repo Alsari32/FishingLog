@@ -2,7 +2,6 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -30,12 +29,16 @@ public class Main extends Application {
             return;
         }
 
+        Stats stats = new Stats(fishingLog);
+
         // Screens
         AddTripScreen addTripScreen = new AddTripScreen(fishingLog);
         MyTripScreen myTripScreen = new MyTripScreen(fishingLog);
+        StatsScreen statsScreen = new StatsScreen(stats);
 
         VBox addTripView = addTripScreen.getView();
         VBox myTripView = myTripScreen.getView();
+        VBox statsView = statsScreen.getView();
 
         // Layout and navigation
         BorderPane root = new BorderPane();
@@ -43,9 +46,22 @@ public class Main extends Application {
         Button btnAddTrip = new Button("Add Trip");
         Button btnMyTrips = new Button("My Trips");
         Button btnStats = new Button("Stats");
-        root.setTop(new HBox(btnAddTrip, btnMyTrips, btnStats));
+        btnAddTrip.setPrefSize(120, 32);
+        btnMyTrips.setPrefSize(120, 32);
+        btnStats.setPrefSize(120, 32);
 
-        root.setCenter(new Label("Screen one"));
+        String buttonStyle = "-fx-background-color: white; -fx-font-weight: bold; "
+                + "-fx-border-color: lightgray; -fx-border-radius: 5; -fx-background-radius: 5;";
+        btnAddTrip.setStyle(buttonStyle);
+        btnMyTrips.setStyle(buttonStyle);
+        btnStats.setStyle(buttonStyle);
+
+        HBox navBar = new HBox(12, btnAddTrip, btnMyTrips, btnStats);
+        navBar.setStyle("-fx-background-color: #e5e7eb; -fx-padding: 10 15;");
+        root.setTop(navBar);
+
+
+        root.setCenter(addTripView);
 
         btnAddTrip.setOnAction(e -> root.setCenter(addTripView));
 
@@ -55,8 +71,10 @@ public class Main extends Application {
             root.setCenter(myTripView);
         });
 
-
-        btnStats.setOnAction(e -> root.setCenter(new Label("Screen three")));
+        btnStats.setOnAction(e -> {
+            statsScreen.refresh();
+            root.setCenter(statsView);
+        });
 
         // Window
         Scene scene = new Scene(root, 800, 600);
