@@ -4,7 +4,10 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 import java.io.UncheckedIOException;
 import java.time.LocalDate;
@@ -12,6 +15,7 @@ import java.time.LocalDate;
 public class AddTripScreen
 {
     private final FishingLog fishingLog;
+    private final Label lblError = new Label();
 
     public AddTripScreen(FishingLog fishingLog)
     {
@@ -20,34 +24,57 @@ public class AddTripScreen
 
     public VBox getView()
     {
+        Label lblTitle = new Label("Add Trip");
+        lblTitle.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+
+        // ---------------- TRIP INPUTS ----------------------
+
         Label lblLocation = new Label("Location");
         TextField txtLocation = new TextField();
+        txtLocation.setPrefWidth(250);
 
         Label lblDate = new Label("Date");
         DatePicker datePicker = new DatePicker();
+        datePicker.setPrefWidth(150);
 
-        Label lblSpecies = new Label("Species:");
+        HBox tripRow = new HBox(10, lblLocation, txtLocation, lblDate, datePicker);
+        tripRow.setAlignment(Pos.CENTER_LEFT);
+
+        // ---------------- FISH INPUTS ----------------------
+
+        Label lblFishTitle = new Label("Fish caught on this trip");
+        lblFishTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+
+        Label lblSpecies = new Label("Species");
         ComboBox<Species> cbSpecies = new ComboBox<>();
         cbSpecies.getItems().addAll(Species.values());
+        cbSpecies.setPrefWidth(175);
 
-        Label lblWeight = new Label("Weight (lbs):");
+        Label lblWeight = new Label("Weight (lbs)");
         TextField txtWeight = new TextField();
+        txtWeight.setPrefWidth(55);
 
-        Label lblSize = new Label("Size (Inches):");
+        Label lblSize = new Label("Size (in)");
         TextField txtSize = new TextField();
+        txtSize.setPrefWidth(55);
 
-        Label lblBait = new Label("Bait:");
+        Label lblBait = new Label("Bait");
         TextField txtBait = new TextField();
+        txtBait.setPrefWidth(100);
+
+        HBox fishRow = new HBox(6, lblSpecies, cbSpecies, lblWeight, txtWeight,
+                lblSize, txtSize, lblBait, txtBait);
+        fishRow.setAlignment(Pos.CENTER_LEFT);
 
         //----------- Buttons --------------------
 
         Button btnAddFish = new Button("Add Fish");
-
         Button btnRemoveFish = new Button("Remove Fish");
+        HBox fishButtons = new HBox(10, btnAddFish, btnRemoveFish);
 
         Button btnSaveTrip = new Button("Save Trip");
-
-
+        btnSaveTrip.setStyle("-fx-background-color: #2f6fed; -fx-text-fill: white; "
+                + "-fx-font-weight: bold; -fx-padding: 8 24;");
 
         // ---------------- TABLE ----------------------
 
@@ -61,7 +88,7 @@ public class AddTripScreen
         colSpecies.setCellValueFactory(data ->
                 new SimpleStringProperty(data.getValue().getSpecies().toString()));
         tblFish.getColumns().add(colSpecies);
-        colSpecies.setPrefWidth(100);
+        colSpecies.setPrefWidth(220);
 
         // --------------------------- Weight COLUMN ---------------
 
@@ -69,7 +96,7 @@ public class AddTripScreen
         colWeight.setCellValueFactory(data ->
                 new SimpleObjectProperty<>(data.getValue().getWeightLbs()));
         tblFish.getColumns().add(colWeight);
-        colWeight.setPrefWidth(100);
+        colWeight.setPrefWidth(130);
 
         // --------------------------- Size COLUMN ---------------
 
@@ -77,7 +104,7 @@ public class AddTripScreen
         colSize.setCellValueFactory(data ->
                 new SimpleObjectProperty<>(data.getValue().getSizeInches()));
         tblFish.getColumns().add(colSize);
-        colSize.setPrefWidth(100);
+        colSize.setPrefWidth(110);
 
         //-------------------- Bait COLUMN --------------
 
@@ -85,12 +112,22 @@ public class AddTripScreen
         colBait.setCellValueFactory(data ->
                 new SimpleStringProperty(data.getValue().getBait()));
         tblFish.getColumns().add(colBait);
-        colBait.setPrefWidth(100);
+        colBait.setPrefWidth(185);
 
+        // ---------------- ERROR BOX ----------------------
+
+        lblError.setStyle("-fx-background-color: #fde8e8; -fx-border-color: #c62828; "
+                + "-fx-text-fill: #c62828; -fx-border-radius: 4; "
+                + "-fx-background-radius: 4; -fx-padding: 8;");
+        lblError.setMaxWidth(Double.MAX_VALUE);
+        lblError.setWrapText(true);
+        hideError();
 
         // --------------------- ADD FISH BUTTON -------------------
 
         btnAddFish.setOnAction(event ->{
+
+            hideError();
 
             try {
 
@@ -104,21 +141,19 @@ public class AddTripScreen
 
             } catch (NumberFormatException e)
             {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setContentText("Weight and size must be a numbers");
-                alert.showAndWait();
+                showError("Weight and size must be numbers");
             }
             catch (IllegalArgumentException e)
             {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setContentText(e.getMessage());
-                alert.showAndWait();
+                showError(e.getMessage());
             }
         });
 
         // --------------------- Remove FISH BUTTON -------------------
 
         btnRemoveFish.setOnAction(event ->{
+
+            hideError();
 
             Fish selectedFish = tblFish.getSelectionModel().getSelectedItem();
 
@@ -128,15 +163,15 @@ public class AddTripScreen
             }
             else
             {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setContentText("Select a fish to remove");
-                alert.showAndWait();
+                showError("Select a fish to remove");
             }
         });
 
         // --------------------- SAVE TRIP BUTTON -------------------
 
         btnSaveTrip.setOnAction(actionEvent -> {
+
+            hideError();
 
             try {
                 String location = txtLocation.getText();
@@ -161,38 +196,43 @@ public class AddTripScreen
 
                 Alert alert = new Alert(Alert.AlertType.INFORMATION);
                 alert.setTitle("Trip");
-                alert.setHeaderText(null); // Hides the large header area for a cleaner look
+                alert.setHeaderText(null);
                 alert.setContentText("Trip was saved");
                 alert.showAndWait();
 
             } catch (IllegalArgumentException e) {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setContentText(e.getMessage());
-                alert.showAndWait();
+                showError(e.getMessage());
             }
 
             catch (UncheckedIOException e)
             {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setContentText("The trip could not be saved. Please try again.");
-                alert.showAndWait();
+                showError("The trip could not be saved. Please try again.");
             }
         });
 
 
         //-----------------------   LAYOUT -----------------
 
-        VBox layout = new VBox(5);
-        layout.setAlignment(Pos.CENTER_LEFT);
-        layout.getChildren().addAll(lblLocation, txtLocation,lblDate,datePicker,lblSpecies,cbSpecies,
-                lblWeight,txtWeight,lblSize,txtSize,lblBait,
-                txtBait,btnAddFish,btnRemoveFish,btnSaveTrip,tblFish
-        );
-        txtLocation.setMaxWidth(250);
-        txtWeight.setMaxWidth(250);
-        txtSize.setMaxWidth(250);
-        txtBait.setMaxWidth(250);
+        VBox fishBox = new VBox(10, lblFishTitle, fishRow, fishButtons, tblFish);
+        fishBox.setStyle("-fx-background-color: white; -fx-border-color: lightgray; "
+                + "-fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 10;");
+
+        VBox layout = new VBox(10, lblTitle, tripRow, fishBox, lblError, btnSaveTrip);
+        layout.setStyle("-fx-padding: 15;");
+        layout.setAlignment(Pos.TOP_LEFT);
         return layout;
     }
-}
 
+    private void showError(String message)
+    {
+        lblError.setText(message);
+        lblError.setVisible(true);
+        lblError.setManaged(true);
+    }
+
+    private void hideError()
+    {
+        lblError.setVisible(false);
+        lblError.setManaged(false);
+    }
+}
