@@ -10,11 +10,18 @@ import javafx.scene.text.FontWeight;
 
 public class StatsScreen
 {
-    private final FishingLog fishingLog;
+    private final Stats stats;
+    private final Label lblTotalFish = new Label("Total fish");
 
-    public StatsScreen(FishingLog fishingLog)
+    public StatsScreen(Stats stats)
     {
-        this.fishingLog = fishingLog;
+        this.stats = stats;
+    }
+
+    public void refresh()
+    {
+        lblTotalFish.setText("Total fish " + stats.totalFish());
+
     }
 
     public VBox getView()
@@ -23,7 +30,7 @@ public class StatsScreen
         lblStats.setFont(Font.font("Arial", FontWeight.BOLD, 20));
         lblStats.setCache(false);
 
-        Label lblTotalFish = new Label("Total Fish");
+        refresh();
 
 
 
@@ -40,7 +47,7 @@ public class StatsScreen
         VBox layout = new VBox(5);
         layout.setAlignment(Pos.CENTER_LEFT);
         layout.getChildren().addAll(
-                lblStats
+                lblStats,lblTotalFish
         );
 
         return layout;

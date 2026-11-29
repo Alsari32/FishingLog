@@ -30,10 +30,12 @@ public class Main extends Application {
             return;
         }
 
+        Stats stats = new Stats(fishingLog);
+
         // Screens
         AddTripScreen addTripScreen = new AddTripScreen(fishingLog);
         MyTripScreen myTripScreen = new MyTripScreen(fishingLog);
-        StatsScreen statsScreen = new StatsScreen(fishingLog);
+        StatsScreen statsScreen = new StatsScreen(stats);
 
         VBox addTripView = addTripScreen.getView();
         VBox myTripView = myTripScreen.getView();
@@ -57,10 +59,10 @@ public class Main extends Application {
             root.setCenter(myTripView);
         });
 
-        btnAddTrip.setOnAction(e -> root.setCenter(addTripView));
-
-
-        btnStats.setOnAction(e -> root.setCenter(statsView));
+        btnStats.setOnAction(e -> {
+            statsScreen.refresh();
+            root.setCenter(statsView);
+        });
 
         // Window
         Scene scene = new Scene(root, 800, 600);
