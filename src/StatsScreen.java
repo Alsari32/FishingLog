@@ -75,14 +75,14 @@ public class StatsScreen
         lblTitle.setStyle("-fx-text-fill: gray;");
         lblTitle.setMaxWidth(Double.MAX_VALUE);   // full width, so the text sits on the left
 
-        lblValue.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        lblValue.setFont(Font.font("Arial", FontWeight.BOLD, 20));
         lblValue.setWrapText(true);               // long names go to a second line
         lblValue.setTextAlignment(TextAlignment.CENTER);
 
         Label lblSubtitle = new Label(subtitle);
         lblSubtitle.setStyle("-fx-text-fill: gray;");
 
-        VBox card = new VBox(20, lblTitle, lblValue, lblSubtitle);
+        VBox card = new VBox(10, lblTitle, lblValue, lblSubtitle);
         card.setAlignment(Pos.CENTER);
         card.setPrefSize(240, 150);
         card.setStyle("-fx-background-color: white; -fx-border-color: lightgray; "
