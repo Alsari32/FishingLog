@@ -1,17 +1,17 @@
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
-import javafx.scene.control.*;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.text.TextAlignment;
 
 public class StatsScreen
 {
     private final Stats stats;
-    private final Label lblTotalFish = new Label("Total fish");
+    private final Label lblTotalFish = new Label();
+    private final Label lblBestLocation = new Label();
+    private final Label lblBestBait = new Label();
 
     public StatsScreen(Stats stats)
     {
@@ -20,36 +20,73 @@ public class StatsScreen
 
     public void refresh()
     {
-        lblTotalFish.setText("Total fish " + stats.totalFish());
+        lblTotalFish.setText(String.valueOf(stats.totalFish()));
 
+        String location = stats.bestLocation();
+        if (location == null)
+        {
+            lblBestLocation.setText("No catches yet");
+        }
+        else
+        {
+            lblBestLocation.setText(location);
+        }
+
+        String bait = stats.bestBait();
+        if (bait == null)
+        {
+            lblBestBait.setText("No catches yet");
+        }
+        else
+        {
+            lblBestBait.setText(bait);
+        }
     }
 
     public VBox getView()
     {
         Label lblStats = new Label("Stats");
         lblStats.setFont(Font.font("Arial", FontWeight.BOLD, 20));
-        lblStats.setCache(false);
 
-        refresh();
+        // ----------------------- Cards ---------------------
 
+        VBox totalCard = makeCard("Total fish", lblTotalFish, "caught on all trips");
+        VBox locationCard = makeCard("Best location", lblBestLocation, "most fish caught here");
+        VBox baitCard = makeCard("Best bait", lblBestBait, "caught the most fish");
 
-
-        // ----------------------- Detail box layout ---------------------
-
-        VBox detailsBox = new VBox(5);
-        detailsBox.setStyle("-fx-border-color: gray; -fx-padding: 10;");
-        detailsBox.getChildren().addAll(
-        );
-
+        HBox cards = new HBox(15, totalCard, locationCard, baitCard);
 
         //-----------------------   LAYOUT -----------------
 
-        VBox layout = new VBox(5);
-        layout.setAlignment(Pos.CENTER_LEFT);
-        layout.getChildren().addAll(
-                lblStats,lblTotalFish
-        );
+        VBox layout = new VBox(15);
+        layout.setStyle("-fx-padding: 15;");
+        layout.setAlignment(Pos.TOP_LEFT);
+        layout.getChildren().addAll(lblStats, cards);
+
+        refresh();
 
         return layout;
+    }
+
+    // Builds one card: title on top, big value in the middle, small text under it
+    private VBox makeCard(String title, Label lblValue, String subtitle)
+    {
+        Label lblTitle = new Label(title);
+        lblTitle.setStyle("-fx-text-fill: gray;");
+        lblTitle.setMaxWidth(Double.MAX_VALUE);   // full width, so the text sits on the left
+
+        lblValue.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        lblValue.setWrapText(true);               // long names go to a second line
+        lblValue.setTextAlignment(TextAlignment.CENTER);
+
+        Label lblSubtitle = new Label(subtitle);
+        lblSubtitle.setStyle("-fx-text-fill: gray;");
+
+        VBox card = new VBox(20, lblTitle, lblValue, lblSubtitle);
+        card.setAlignment(Pos.CENTER);
+        card.setPrefSize(240, 150);
+        card.setStyle("-fx-background-color: white; -fx-border-color: lightgray; "
+                + "-fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 12;");
+        return card;
     }
 }
