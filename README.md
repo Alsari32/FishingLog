@@ -43,6 +43,4 @@ These steps are for Windows with IntelliJ IDEA and JDK 17 or newer. The JavaFX f
 
 Your trips are saved in `log.json` in the folder the app runs from. The file is created when you save your first trip.
 
-## A note on AI help
-
-I used Claude as a tutor while building this. It also wrote code for parts of the project, including much of the screen layout and styling.
+Copyright (C) 2026 Mutasem Alsari. Licensed under GPL-3.0; see LICENSE.
