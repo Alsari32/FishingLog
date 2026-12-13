@@ -1,5 +1,8 @@
+import com.gluonhq.maps.MapView;
+import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
@@ -10,6 +13,7 @@ public class StatsScreen
 {
     private final Stats stats;
     private final FishingLog fishingLog;
+    private final DotLayer dotLayer = new DotLayer();
     private final Label lblTotalFish = new Label();
     private final Label lblBestLocation = new Label();
     private final Label lblBestBait = new Label();
@@ -43,6 +47,8 @@ public class StatsScreen
         {
             lblBestBait.setText(bait);
         }
+
+        dotLayer.showTrips(fishingLog.getAllTrips());
     }
 
     public VBox getView()
@@ -58,12 +64,22 @@ public class StatsScreen
 
         HBox cards = new HBox(15, totalCard, locationCard, baitCard);
 
+        // -------------------------- MAP -------------------------
+        System.setProperty("http.agent", "FishingLog/1.0 (github.com/Alsari32/FishingLog)");
+        MapView map = new MapView();
+        map.setZoom(12);
+        map.setCenter(42.32, -83.18);
+        map.addLayer(dotLayer);
+
+        map.addEventHandler(MouseEvent.MOUSE_DRAGGED,
+                e -> Platform.runLater(() -> map.getScene().getRoot().requestLayout()));
+
         //-----------------------   LAYOUT -----------------
 
         VBox layout = new VBox(15);
         layout.setStyle("-fx-padding: 15;");
         layout.setAlignment(Pos.TOP_LEFT);
-        layout.getChildren().addAll(lblStats, cards);
+        layout.getChildren().addAll(lblStats, cards,map);
 
         refresh();
 
