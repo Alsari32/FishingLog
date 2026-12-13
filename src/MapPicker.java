@@ -77,9 +77,12 @@ public class MapPicker
                     lblError.setText("Location not found");
 
             }
+            catch (SearchOffException ex)
+            {
+                lblError.setText(ex.getMessage());
+            }
             catch (IOException | InterruptedException ex)
             {
-                System.out.println(ex);
                 lblError.setText("Couldn't reach search. Check your internet.");
             }
 

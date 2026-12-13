@@ -29,6 +29,12 @@ public class MapSearch
 
         String query = URLEncoder.encode(placeName, StandardCharsets.UTF_8);
         String baseUrl = readSearchUrl();
+
+        if (baseUrl.equalsIgnoreCase("off"))
+        {
+            throw new SearchOffException();
+        }
+
         String address = baseUrl + query + "&format=jsonv2&limit=1";
 
 
