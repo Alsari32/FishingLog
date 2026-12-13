@@ -83,7 +83,7 @@ public class JsonLogStorage implements LogStorage
         String dateText = tripObject.get("date").getAsString();
         LocalDate date = LocalDate.parse(dateText);
 
-        Trip trip = new Trip(location, date);
+        Trip trip = new Trip(location, date,null);
 
         JsonArray fishArray = tripObject.get("fish").getAsJsonArray();
 
