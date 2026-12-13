@@ -16,6 +16,7 @@ public class AddTripScreen
 {
     private final FishingLog fishingLog;
     private final Label lblError = new Label();
+    private Spot pickedSpot;
 
     public AddTripScreen(FishingLog fishingLog)
     {
@@ -37,8 +38,21 @@ public class AddTripScreen
         DatePicker datePicker = new DatePicker();
         datePicker.setPrefWidth(150);
 
+
+
+
         HBox tripRow = new HBox(10, lblLocation, txtLocation, lblDate, datePicker);
         tripRow.setAlignment(Pos.CENTER_LEFT);
+
+        // ------------------- SPOT ROW ------------------
+
+        Button btnPickSpot = new Button("Pick on map");
+        btnPickSpot.setStyle("-fx-background-color: #2f6fed; -fx-text-fill: white; "
+                + "-fx-font-weight: bold; -fx-padding: 8 24;");
+
+        Label lblSpot = new Label("No Spot picked");
+        HBox spotRow = new HBox(10, btnPickSpot, lblSpot);
+        spotRow.setAlignment(Pos.CENTER_LEFT);
 
         // ---------------- FISH INPUTS ----------------------
 
@@ -167,6 +181,18 @@ public class AddTripScreen
             }
         });
 
+        // --------------------------- Pick a spot button ------------------
+
+        btnPickSpot.setOnAction(actionEvent -> {
+
+            Spot spot = new MapPicker().pickSpot();
+
+            if (spot != null) {
+                pickedSpot = spot;
+                lblSpot.setText("Spot picked");
+            }
+        });
+
         // --------------------- SAVE TRIP BUTTON -------------------
 
         btnSaveTrip.setOnAction(actionEvent -> {
@@ -177,7 +203,7 @@ public class AddTripScreen
                 String location = txtLocation.getText();
                 LocalDate date = datePicker.getValue();
 
-                Trip trip = new Trip(location, date,null);
+                Trip trip = new Trip(location, date,pickedSpot);
 
                 for (Fish f : pendingFish) {
                     trip.addFish(f);
@@ -193,6 +219,8 @@ public class AddTripScreen
                 txtSize.clear();
                 txtBait.clear();
                 pendingFish.clear();
+                pickedSpot = null;
+                lblSpot.setText("No Spot picked");
 
                 Alert alert = new Alert(Alert.AlertType.INFORMATION);
                 alert.setTitle("Trip");
@@ -217,7 +245,7 @@ public class AddTripScreen
         fishBox.setStyle("-fx-background-color: white; -fx-border-color: lightgray; "
                 + "-fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 10;");
 
-        VBox layout = new VBox(10, lblTitle, tripRow, fishBox, lblError, btnSaveTrip);
+        VBox layout = new VBox(10, lblTitle, tripRow, fishBox,spotRow ,lblError, btnSaveTrip);
         layout.setStyle("-fx-padding: 15;");
         layout.setAlignment(Pos.TOP_LEFT);
         return layout;
