@@ -12,6 +12,7 @@ public class MapSearch
 {
     private static final String SEARCH_URL = "https://nominatim.openstreetmap.org/search?q=";
     private final HttpClient client = HttpClient.newHttpClient();
+    private static long lastRequestTime;
 
 
     public Spot search(String placeName) throws IOException, InterruptedException
@@ -24,6 +25,14 @@ public class MapSearch
                 .header("User-Agent", "FishingLog/1.0 (github.com/Alsari32/FishingLog)")
                 .timeout(Duration.ofSeconds(10))
                 .build();
+
+        long wait = lastRequestTime + 1000 - System.currentTimeMillis();
+
+        if(wait > 0)
+        {
+            Thread.sleep(wait);
+        }
+        lastRequestTime = System.currentTimeMillis();
 
 
         HttpResponse<String> response =
