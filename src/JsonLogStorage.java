@@ -83,7 +83,17 @@ public class JsonLogStorage implements LogStorage
         String dateText = tripObject.get("date").getAsString();
         LocalDate date = LocalDate.parse(dateText);
 
-        Trip trip = new Trip(location, date,null);
+        Spot spot = null;
+
+        if(tripObject.has("latitude") && tripObject.has("longitude"))
+        {
+            double latitude = tripObject.get("latitude").getAsDouble();
+            double longitude = tripObject.get("longitude").getAsDouble();
+
+            spot = new Spot(latitude,longitude);
+        }
+
+        Trip trip = new Trip(location, date,spot);
 
         JsonArray fishArray = tripObject.get("fish").getAsJsonArray();
 
@@ -141,6 +151,13 @@ public class JsonLogStorage implements LogStorage
 
         tripObject.addProperty("location", trip.getLocation());
         tripObject.addProperty("date", trip.getDate().toString());
+
+        if(trip.hasSpot())
+        {
+            tripObject.addProperty("latitude",trip.getSpot().getLatitude());
+            tripObject.addProperty("longitude",trip.getSpot().getLongitude());
+
+        }
 
         JsonArray allFish = new JsonArray();
 
