@@ -2,19 +2,41 @@ import com.gluonhq.maps.MapPoint;
 import com.gluonhq.maps.MapView;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+import java.io.IOException;
+
 public class MapPicker
 {
     private Spot pickedSpot;
+    private final MapSearch mapSearch = new MapSearch();
 
     public Spot pickSpot()
     {
         // tell OpenStreetMap which app is asking
         System.setProperty("http.agent", "FishingLog/1.0 (github.com/Alsari32/FishingLog)");
+
+        Label lblSearch = new Label("Location");
+        Label lblError = new Label();
+        TextField txtSearch = new TextField();
+        Button btnSearch = new Button("Search");
+        String buttonStyle = "-fx-background-color: white; -fx-font-weight: bold; "
+                + "-fx-border-color: lightgray; -fx-border-radius: 5; -fx-background-radius: 5;";
+        String labelStyle = "-fx-text-fill: red;";
+
+        btnSearch.setStyle(buttonStyle);
+        lblError.setStyle(labelStyle);
+
+        HBox searchBox = new HBox(10, lblSearch, txtSearch, btnSearch,lblError);
+        searchBox.setAlignment(Pos.CENTER_LEFT);
+        searchBox.setStyle("-fx-padding: 8;");
 
         MapView map = new MapView();
         map.setZoom(12);
@@ -23,16 +45,48 @@ public class MapPicker
         Label lblCredit = new Label("© OpenStreetMap contributors");
         lblCredit.setStyle("-fx-background-color: white; -fx-padding: 2 6;");
 
-
-        StackPane layout = new StackPane(map, lblCredit);
+        StackPane layout = new StackPane(map, lblCredit);      // only the map and credit
         StackPane.setAlignment(lblCredit, Pos.BOTTOM_RIGHT);
 
+        BorderPane root = new BorderPane();
+        root.setTop(searchBox);
+        root.setCenter(layout);
 
         Stage stage = new Stage();
         stage.setTitle("Pick a spot");
-        stage.setScene(new Scene(layout, 700, 500));
+        stage.setScene(new Scene(root, 700, 500));             // root, not layout
         stage.initModality(Modality.APPLICATION_MODAL);
 
+
+        btnSearch.setOnAction(e -> {
+            if(txtSearch.getText().isBlank())
+            {
+                return;
+            }
+            try
+            {
+                Spot found = mapSearch.search(txtSearch.getText());
+
+                if (found != null)
+                {
+                    map.setCenter(0, 0);
+                    map.setCenter(found.getLatitude(), found.getLongitude());
+                    lblError.setText("");
+                }
+                else
+                    lblError.setText("Location not found");
+
+            }
+            catch (SearchOffException ex)
+            {
+                lblError.setText(ex.getMessage());
+            }
+            catch (IOException | InterruptedException ex)
+            {
+                lblError.setText("Couldn't reach search. Check your internet.");
+            }
+
+        });
 
         map.setOnMouseClicked(e -> {
             if (e.isStillSincePress())
