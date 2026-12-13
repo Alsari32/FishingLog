@@ -4,6 +4,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
@@ -71,6 +72,12 @@ public class StatsScreen
         map.setCenter(42.32, -83.18);
         map.addLayer(dotLayer);
 
+        Label lblCredit = new Label("© OpenStreetMap contributors");
+        lblCredit.setStyle("-fx-background-color: white; -fx-padding: 2 6;");
+
+        StackPane mapLayout = new StackPane(map, lblCredit);
+        StackPane.setAlignment(lblCredit, Pos.BOTTOM_RIGHT);
+
         map.addEventHandler(MouseEvent.MOUSE_DRAGGED,
                 e -> Platform.runLater(() -> map.getScene().getRoot().requestLayout()));
 
@@ -79,7 +86,7 @@ public class StatsScreen
         VBox layout = new VBox(15);
         layout.setStyle("-fx-padding: 15;");
         layout.setAlignment(Pos.TOP_LEFT);
-        layout.getChildren().addAll(lblStats, cards,map);
+        layout.getChildren().addAll(lblStats, cards,mapLayout);
 
         refresh();
 
