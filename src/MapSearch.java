@@ -12,7 +12,7 @@ import java.util.Map;
 
 public class MapSearch
 {
-    private static final String SEARCH_URL = "https://nominatim.openstreetmap.org/search?q=";
+    private static final String SWITCH_URL = "https://raw.githubusercontent.com/Alsari32/FishingLog/main/search-url.txt";
     private final HttpClient client = HttpClient.newHttpClient();
     private static long lastRequestTime;
     private static final Map<String, Spot> savedSearches = new HashMap<>();
@@ -28,7 +28,8 @@ public class MapSearch
         }
 
         String query = URLEncoder.encode(placeName, StandardCharsets.UTF_8);
-        String address = SEARCH_URL + query + "&format=jsonv2&limit=1";
+        String baseUrl = readSearchUrl();
+        String address = baseUrl + query + "&format=jsonv2&limit=1";
 
 
         HttpRequest request = HttpRequest.newBuilder(URI.create(address))
@@ -68,5 +69,22 @@ public class MapSearch
         Spot spot = new Spot(latitude, longitude);
         savedSearches.put(key, spot);
         return spot;
+    }
+
+    private String readSearchUrl() throws IOException, InterruptedException
+    {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(SWITCH_URL))
+                .timeout(Duration.ofSeconds(10))
+                .build();
+
+        HttpResponse<String> response =
+                client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200)
+        {
+            throw new IOException("Couldn't read the search switch: " + response.statusCode());
+        }
+
+        return response.body().strip();
     }
 }

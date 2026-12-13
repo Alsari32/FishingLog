@@ -79,6 +79,7 @@ public class MapPicker
             }
             catch (IOException | InterruptedException ex)
             {
+                System.out.println(ex);
                 lblError.setText("Couldn't reach search. Check your internet.");
             }
 
