@@ -20,7 +20,7 @@ public class Spot
 
     private void dataValidation(double latitude, double longitude)
     {
-        if(latitude < MIN_LATITUDE || latitude > MAX_LATITUDE) throw new IllegalArgumentException("Latitude needs to be between " + MIN_LATITUDE + " and " + MAX_LATITUDE);
+        if(latitude < MIN_LATITUDE || latitude > MAX_LATITUDE) throw new IllegalArgumentException("Latitude needs to be between " + MAX_LATITUDE + " and " + MIN_LATITUDE);
         if(longitude < MIN_LONGITUDE || longitude > MAX_LONGITUDE) throw new IllegalArgumentException("Longitude needs to be between " + MAX_LONGITUDE + " and " + MIN_LONGITUDE);
     }
 
