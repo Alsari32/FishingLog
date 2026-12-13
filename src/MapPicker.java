@@ -69,6 +69,7 @@ public class MapPicker
 
                 if (found != null)
                 {
+                    map.setCenter(0, 0);
                     map.setCenter(found.getLatitude(), found.getLongitude());
                     lblError.setText("");
                 }

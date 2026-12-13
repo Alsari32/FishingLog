@@ -7,16 +7,26 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MapSearch
 {
     private static final String SEARCH_URL = "https://nominatim.openstreetmap.org/search?q=";
     private final HttpClient client = HttpClient.newHttpClient();
     private static long lastRequestTime;
+    private static final Map<String, Spot> savedSearches = new HashMap<>();
 
 
     public Spot search(String placeName) throws IOException, InterruptedException
     {
+        String key = placeName.strip().toLowerCase();
+
+        if (savedSearches.containsKey(key))
+        {
+            return savedSearches.get(key);
+        }
+
         String query = URLEncoder.encode(placeName, StandardCharsets.UTF_8);
         String address = SEARCH_URL + query + "&format=jsonv2&limit=1";
 
@@ -47,6 +57,7 @@ public class MapSearch
 
         if (results.isEmpty())
         {
+            savedSearches.put(key, null);   // remember that nothing was found
             return null;
         }
 
@@ -54,6 +65,8 @@ public class MapSearch
         double latitude = first.get("lat").getAsDouble();
         double longitude = first.get("lon").getAsDouble();
 
-        return new Spot(latitude, longitude);
+        Spot spot = new Spot(latitude, longitude);
+        savedSearches.put(key, spot);
+        return spot;
     }
 }
