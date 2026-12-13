@@ -7,17 +7,20 @@ public class Trip
     private final String location;
     private final LocalDate date;
     private final List<Fish> fish;
+    private final Spot spot;
 
 
-    public Trip(String location, LocalDate date) {
+    public Trip(String location, LocalDate date, Spot spot) {
 
         dataValidation(location,date);
 
         this.location = location.strip();
         this.date = date;
         this.fish = new ArrayList<>();
+        this.spot = spot;
 
     }
+
 
     private void dataValidation(String location, LocalDate date)
     {
@@ -42,4 +45,8 @@ public class Trip
     {
         return List.copyOf(fish);
     }
+
+    public Spot getSpot() {return spot;}
+
+    public boolean hasSpot(){return spot !=null;}
 }

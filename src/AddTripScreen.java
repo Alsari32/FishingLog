@@ -177,7 +177,7 @@ public class AddTripScreen
                 String location = txtLocation.getText();
                 LocalDate date = datePicker.getValue();
 
-                Trip trip = new Trip(location, date);
+                Trip trip = new Trip(location, date,null);
 
                 for (Fish f : pendingFish) {
                     trip.addFish(f);
