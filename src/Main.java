@@ -34,7 +34,7 @@ public class Main extends Application {
         // Screens
         AddTripScreen addTripScreen = new AddTripScreen(fishingLog);
         MyTripScreen myTripScreen = new MyTripScreen(fishingLog);
-        StatsScreen statsScreen = new StatsScreen(stats);
+        StatsScreen statsScreen = new StatsScreen(stats,fishingLog);
 
         VBox addTripView = addTripScreen.getView();
         VBox myTripView = myTripScreen.getView();

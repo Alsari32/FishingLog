@@ -9,13 +9,15 @@ import javafx.scene.text.TextAlignment;
 public class StatsScreen
 {
     private final Stats stats;
+    private final FishingLog fishingLog;
     private final Label lblTotalFish = new Label();
     private final Label lblBestLocation = new Label();
     private final Label lblBestBait = new Label();
 
-    public StatsScreen(Stats stats)
+    public StatsScreen(Stats stats, FishingLog fishingLog)
     {
         this.stats = stats;
+        this.fishingLog = fishingLog;
     }
 
     public void refresh()
