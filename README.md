@@ -6,6 +6,7 @@ A desktop app for keeping track of fishing trips, built with Java and JavaFX. I 
 
 - **Add Trip:** enter a location and date, then add each fish you caught (species, weight, size and bait). You can also pick the exact spot on a map.
 - **My Trips:** see your saved trips and click one to see its fish
+- **Map search:** type a place name and press Enter to jump there, then click your exact spot
 - **Stats:** see your total fish, best location and best bait, plus a map with a dot for every trip that has a spot
 - Saves your trips to a JSON file, so they're still there the next time you open the app
 - Checks your input and shows a message when something is wrong. Weight has to be 0.1 to 200 lbs and size 6 to 80 inches.
@@ -31,6 +32,7 @@ A desktop app for keeping track of fishing trips, built with Java and JavaFX. I 
 - Gson 2.10.1
 - Gluon Maps 2.0.0-ea+6 (with Gluon Attach 4.0.11)
 - Map data from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
+- Place search by OpenStreetMap's [Nominatim](https://nominatim.org/)
 
 ## How it's organized
 
@@ -43,6 +45,8 @@ A desktop app for keeping track of fishing trips, built with Java and JavaFX. I 
 | `Stats` | Works out the totals, best location and best bait |
 | `AddTripScreen`, `MyTripScreen`, `StatsScreen` | The three screens |
 | `MapPicker` | The map window where you click your spot |
+| `MapSearch` | Looks up a place name and returns where it is |
+| `SearchOffException` | Tells the app that search has been turned off |
 | `DotLayer` | Draws the dots on the Stats map |
 | `Main` | Starts the app and switches between screens |
 
