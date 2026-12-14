@@ -88,6 +88,8 @@ public class MapPicker
 
         });
 
+        txtSearch.setOnAction(e -> btnSearch.fire());
+
         map.setOnMouseClicked(e -> {
             if (e.isStillSincePress())
             {
