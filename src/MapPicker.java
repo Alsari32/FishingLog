@@ -1,5 +1,6 @@
 import com.gluonhq.maps.MapPoint;
 import com.gluonhq.maps.MapView;
+import javafx.concurrent.Task;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -59,13 +60,24 @@ public class MapPicker
 
 
         btnSearch.setOnAction(e -> {
-            if(txtSearch.getText().isBlank())
+            if(txtSearch.getText().isBlank()) {return;}
+
+            String placeName = txtSearch.getText();
+
+            Task<Spot> task = new Task<Spot>()
             {
-                return;
-            }
-            try
-            {
-                Spot found = mapSearch.search(txtSearch.getText());
+                @Override
+                protected Spot call() throws Exception
+                {
+                    return mapSearch.search(placeName);
+                }
+            };
+
+            task.setOnSucceeded(event -> {
+
+                btnSearch.setDisable(false);
+
+                Spot found = task.getValue();
 
                 if (found != null)
                 {
@@ -75,16 +87,24 @@ public class MapPicker
                 }
                 else
                     lblError.setText("Location not found");
+            });
 
-            }
-            catch (SearchOffException ex)
-            {
-                lblError.setText(ex.getMessage());
-            }
-            catch (IOException | InterruptedException ex)
-            {
-                lblError.setText("Couldn't reach search. Check your internet.");
-            }
+            task.setOnFailed(event -> {
+                btnSearch.setDisable(false);
+                Throwable ex = task.getException();
+
+                if (ex instanceof SearchOffException)
+                    lblError.setText(ex.getMessage());
+                else
+                    lblError.setText("Couldn't reach search. Check your internet.");
+            });
+
+            btnSearch.setDisable(true);
+            lblError.setText("Searching...");
+
+            Thread thread = new Thread(task);
+            thread.setDaemon(true);
+            thread.start();
 
         });
 
