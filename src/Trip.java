@@ -1,4 +1,5 @@
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -26,7 +27,7 @@ public class Trip
     {
         if(location == null || location.isBlank() ) throw new IllegalArgumentException("Enter valid location");
         if(date == null) throw new IllegalArgumentException("Date is missing");
-
+        if(date.isAfter(LocalDate.now())) throw new IllegalArgumentException("Date can't be in the future");
     }
 
     public void addFish(Fish newFish)
