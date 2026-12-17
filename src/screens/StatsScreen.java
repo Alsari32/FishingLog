@@ -1,3 +1,5 @@
+package screens;
+import model.*;
 import com.gluonhq.maps.MapView;
 import javafx.application.Platform;
 import javafx.geometry.Pos;

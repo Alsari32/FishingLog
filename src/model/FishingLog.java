@@ -1,7 +1,11 @@
+package model;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.ArrayList;
+import storage.LogStorage;
+
+
 
 public class FishingLog
 {
