@@ -1,3 +1,5 @@
+package screens;
+import model.*;
 import com.gluonhq.maps.MapLayer;
 import javafx.geometry.Point2D;
 import javafx.scene.paint.Color;
@@ -6,6 +8,7 @@ import javafx.scene.shape.Circle;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 
 public class DotLayer extends MapLayer
 {

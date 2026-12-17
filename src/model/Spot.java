@@ -1,3 +1,4 @@
+package model;
 public class Spot
 {
     private static final double MAX_LATITUDE = 90;

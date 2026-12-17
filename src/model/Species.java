@@ -1,3 +1,4 @@
+package model;
 public enum Species {
     COMMON_CARP("Common Carp"),
     CHANNEL_CATFISH("Channel CatFish"),

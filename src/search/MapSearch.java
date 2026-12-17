@@ -1,3 +1,5 @@
+package search;
+import model.Spot;
 import com.google.gson.*;
 import java.io.IOException;
 import java.net.URI;

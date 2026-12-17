@@ -1,3 +1,6 @@
+package screens;
+import model.*;
+import search.*;
 import com.gluonhq.maps.MapPoint;
 import com.gluonhq.maps.MapView;
 import javafx.concurrent.Task;

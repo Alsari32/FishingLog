@@ -1,3 +1,4 @@
+package model;
 public class Fish {
     //Weight
     private static final double MAX_WEIGHT_LBS = 200.0;

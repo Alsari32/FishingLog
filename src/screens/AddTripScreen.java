@@ -1,3 +1,5 @@
+package screens;
+import model.*;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -8,9 +10,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
-
 import java.io.UncheckedIOException;
 import java.time.LocalDate;
+
 
 public class AddTripScreen
 {
