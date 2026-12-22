@@ -12,16 +12,19 @@ public class Fish {
     private final double weightLbs;
     private final double sizeInches;
     private final String bait;
+    private final String photoName;
 
     //Constructor
-    public Fish(Species species, double weightLbs, double sizeInches, String bait)
+    public Fish(Species species, double weightLbs, double sizeInches, String bait, String photoName)
     {
-        dataValidation(species,weightLbs, sizeInches,bait);
+
+        dataValidation(species,weightLbs, sizeInches,bait,photoName);
 
         this.species = species;
         this.weightLbs = weightLbs;
         this.sizeInches = sizeInches;
         this.bait = bait.strip();
+        this.photoName = photoName;
     }
 
     //getters//we will not be using setters
@@ -30,6 +33,8 @@ public class Fish {
     public double getWeightLbs(){return weightLbs;}
     public double getSizeInches(){return sizeInches;}
     public String getBait(){return bait;}
+    public String getPhotoName() {return photoName;}
+    public boolean hasPhoto() { return photoName != null; }
 
     public String toString()
     {
@@ -37,7 +42,7 @@ public class Fish {
     }
 
 //    // Data validation
-    private void dataValidation(Species species,double weightLbs,double sizeInches,String bait)
+    private void dataValidation(Species species,double weightLbs,double sizeInches,String bait,String photoName)
     {
         if(species == null) throw new IllegalArgumentException("Species is null, select a species");
 
@@ -46,6 +51,8 @@ public class Fish {
         if(Double.isNaN(sizeInches) || sizeInches < MIN_SIZE_IN || sizeInches > MAX_SIZE_IN) throw new IllegalArgumentException("Size has to be between " + MIN_SIZE_IN + " and " + MAX_SIZE_IN + " Inches");
 
         if(bait == null || bait.isBlank()) throw new IllegalArgumentException("Bait can not be empty");
+
+        if (photoName != null && photoName.isBlank()) throw new IllegalArgumentException("Photo name can not be blank");
 
 
     }

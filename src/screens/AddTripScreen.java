@@ -152,7 +152,7 @@ public class AddTripScreen
                 double size = Double.parseDouble(txtSize.getText().trim());
                 String bait = txtBait.getText();
 
-                Fish fish = new Fish(species,weight,size,bait);
+                Fish fish = new Fish(species,weight,size,bait,null);
                 pendingFish.add(fish);
 
             } catch (NumberFormatException e)

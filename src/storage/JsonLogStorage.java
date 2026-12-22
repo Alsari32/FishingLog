@@ -73,8 +73,14 @@ public class JsonLogStorage implements LogStorage
         double weightLbs = fishObject.get("weightLbs").getAsDouble();
         double sizeInches = fishObject.get("sizeInches").getAsDouble();
         String bait = fishObject.get("bait").getAsString();
+        String photoName = null;
 
-        return new Fish(species,weightLbs,sizeInches,bait);
+        if (fishObject.has("photo"))
+        {
+            photoName = fishObject.get("photo").getAsString();
+        }
+
+        return new Fish(species,weightLbs,sizeInches,bait,photoName);
     }
 
     private Trip jsonToTrip(JsonObject tripObject)
@@ -142,6 +148,11 @@ public class JsonLogStorage implements LogStorage
         fishObject.addProperty("weightLbs", fish.getWeightLbs());
         fishObject.addProperty("sizeInches", fish.getSizeInches());
         fishObject.addProperty("bait", fish.getBait());
+
+        if (fish.hasPhoto())
+        {
+            fishObject.addProperty("photo", fish.getPhotoName());
+        }
 
         return fishObject;
 
