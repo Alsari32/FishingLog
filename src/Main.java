@@ -21,6 +21,7 @@ public class Main extends Application {
     public void start(Stage stage) {
         JsonLogStorage storage = new JsonLogStorage(Path.of("log.json"));
         FishingLog fishingLog = new FishingLog(storage);
+        PhotoStore photoStore = new PhotoStore(Path.of("photos"));
 
         try {
             fishingLog.load();
@@ -34,8 +35,8 @@ public class Main extends Application {
         Stats stats = new Stats(fishingLog);
 
         // Screens
-        AddTripScreen addTripScreen = new AddTripScreen(fishingLog);
-        MyTripScreen myTripScreen = new MyTripScreen(fishingLog);
+        AddTripScreen addTripScreen = new AddTripScreen(fishingLog, photoStore);
+        MyTripScreen myTripScreen = new MyTripScreen(fishingLog, photoStore);
         StatsScreen statsScreen = new StatsScreen(stats,fishingLog);
 
         VBox addTripView = addTripScreen.getView();

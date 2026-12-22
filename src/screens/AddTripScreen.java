@@ -1,4 +1,5 @@
 package screens;
+import javafx.stage.FileChooser;
 import model.*;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -10,6 +11,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import storage.PhotoStore;
+
+import java.io.File;
 import java.io.UncheckedIOException;
 import java.time.LocalDate;
 
@@ -17,12 +21,15 @@ import java.time.LocalDate;
 public class AddTripScreen
 {
     private final FishingLog fishingLog;
+    private final PhotoStore photoStore;
     private final Label lblError = new Label();
     private Spot pickedSpot;
+    private File chosenPhoto;
 
-    public AddTripScreen(FishingLog fishingLog)
+    public AddTripScreen(FishingLog fishingLog, PhotoStore photoStore)
     {
         this.fishingLog = fishingLog;
+        this.photoStore = photoStore;
     }
 
     public VBox getView()
@@ -86,7 +93,12 @@ public class AddTripScreen
 
         Button btnAddFish = new Button("Add Fish");
         Button btnRemoveFish = new Button("Remove Fish");
-        HBox fishButtons = new HBox(10, btnAddFish, btnRemoveFish);
+
+        Button btnChoosePhoto = new Button("Choose photo");
+        Label lblPhoto = new Label("No photo chosen");
+
+        HBox fishButtons = new HBox(10, btnAddFish, btnRemoveFish, btnChoosePhoto, lblPhoto);
+        fishButtons.setAlignment(Pos.CENTER_LEFT);
 
         Button btnSaveTrip = new Button("Save Trip");
         btnSaveTrip.setStyle("-fx-background-color: #2f6fed; -fx-text-fill: white; "
@@ -153,7 +165,17 @@ public class AddTripScreen
                 String bait = txtBait.getText();
 
                 Fish fish = new Fish(species,weight,size,bait,null);
+
+                if (chosenPhoto != null)
+                {
+                    String photoName = photoStore.copyIn(chosenPhoto);
+                    fish = new Fish(species,weight,size,bait,photoName);
+                }
+
                 pendingFish.add(fish);
+
+                chosenPhoto = null;
+                lblPhoto.setText("No photo chosen");
 
             } catch (NumberFormatException e)
             {
@@ -162,6 +184,11 @@ public class AddTripScreen
             catch (IllegalArgumentException e)
             {
                 showError(e.getMessage());
+            }
+
+            catch (UncheckedIOException e)
+            {
+                showError("The photo could not be copied. Please try again.");
             }
         });
 
@@ -195,6 +222,24 @@ public class AddTripScreen
             }
         });
 
+        // ------------------------ PICK A PHOTO BUTTON ----------------
+
+        btnChoosePhoto.setOnAction(actionEvent -> {
+
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Choose a fish photo");
+            chooser.getExtensionFilters().add(
+                    new FileChooser.ExtensionFilter("Pictures", "*.jpg", "*.jpeg", "*.png"));
+
+            File file = chooser.showOpenDialog(btnChoosePhoto.getScene().getWindow());
+
+            if (file != null)
+            {
+                chosenPhoto = file;
+                lblPhoto.setText(file.getName());
+            }
+        });
+
         // --------------------- SAVE TRIP BUTTON -------------------
 
         btnSaveTrip.setOnAction(actionEvent -> {
@@ -211,6 +256,22 @@ public class AddTripScreen
                     trip.addFish(f);
                 }
 
+                // A photo is only saved once Add Fish is clicked
+                if (chosenPhoto != null)
+                {
+                    Alert warning = new Alert(Alert.AlertType.CONFIRMATION);
+                    warning.setTitle("Photo not added");
+                    warning.setHeaderText(null);
+                    warning.setContentText("The photo you chose isn't attached to a fish. "
+                            + "To keep it, press Cancel, enter the fish and click Add Fish. "
+                            + "Press OK to save the trip without the photo.");
+
+                    if (warning.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK)
+                    {
+                        return;
+                    }
+                }
+
                 fishingLog.addTrip(trip);
 
                 //Clear form
@@ -223,6 +284,8 @@ public class AddTripScreen
                 pendingFish.clear();
                 pickedSpot = null;
                 lblSpot.setText("No Spot picked");
+                chosenPhoto = null;
+                lblPhoto.setText("No photo chosen");
 
                 Alert alert = new Alert(Alert.AlertType.INFORMATION);
                 alert.setTitle("Trip");
