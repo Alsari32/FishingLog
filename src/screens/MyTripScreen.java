@@ -16,17 +16,26 @@ import javafx.scene.text.FontWeight;
 import storage.PhotoStore;
 
 import java.io.File;
+import java.io.UncheckedIOException;
+import java.util.function.Consumer;
 
 public class MyTripScreen
 {
     private final FishingLog fishingLog;
     private final PhotoStore photoStore;
+    private Consumer<Trip> onEdit;
     private final ObservableList<Trip> trips = FXCollections.observableArrayList();
 
     public MyTripScreen(FishingLog fishingLog, PhotoStore photoStore)
     {
         this.fishingLog = fishingLog;
         this.photoStore = photoStore;
+    }
+
+    // Main decides what opens when Edit Trip is clicked
+    public void setOnEdit(Consumer<Trip> onEdit)
+    {
+        this.onEdit = onEdit;
     }
 
     public void refresh()
@@ -71,6 +80,20 @@ public class MyTripScreen
 
         //---------------------- ADDS TRIP TO TABLE
         refresh();
+
+        //----------------------- EDIT AND DELETE BUTTONS -----------------
+
+        Button btnEdit = new Button("Edit Trip");
+        Button btnDelete = new Button("Delete Trip");
+
+        // Greyed out until a trip is selected
+        btnEdit.disableProperty().bind(tblTrip.getSelectionModel().selectedItemProperty().isNull());
+        btnDelete.disableProperty().bind(tblTrip.getSelectionModel().selectedItemProperty().isNull());
+
+        btnEdit.setOnAction(event -> onEdit.accept(tblTrip.getSelectionModel().getSelectedItem()));
+        btnDelete.setOnAction(event -> deleteTrip(tblTrip.getSelectionModel().getSelectedItem()));
+
+        HBox tripButtons = new HBox(10, btnEdit, btnDelete);
 
         //----------------------- TRIP DETAILS -----------------
 
@@ -149,7 +172,12 @@ public class MyTripScreen
 
         tblTrip.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldTrip, newTrip) -> {
-                    if (newTrip != null) {
+                    if (newTrip == null) {
+                        lblDetailsLocation.setText("Location:");
+                        lblDetailsDate.setText("Date:");
+                        tripFish.clear();
+                    }
+                    else {
                         String location = newTrip.getLocation();
                         lblDetailsLocation.setText("Location: " + location);
                         lblDetailsDate.setText("Date: " + newTrip.getDate());
@@ -214,11 +242,46 @@ public class MyTripScreen
         layout.setStyle("-fx-padding: 15;");
         layout.setAlignment(Pos.TOP_LEFT);
         layout.getChildren().addAll(
-                lblMyTrip, tblTrip, detailsBox
+                lblMyTrip, tblTrip, tripButtons, detailsBox
         );
 
         return layout;
 
 
+    }
+
+    private void deleteTrip(Trip trip)
+    {
+        Alert question = new Alert(Alert.AlertType.CONFIRMATION);
+        question.setTitle("Delete trip");
+        question.setHeaderText(null);
+        question.setContentText("Delete the " + trip.getDate() + " trip to " + trip.getLocation()
+                + "? Its fish and photos will be deleted too. This can't be undone.");
+
+        if (question.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            fishingLog.deleteTrip(trip);
+        }
+        catch (UncheckedIOException e)
+        {
+            Alert error = new Alert(Alert.AlertType.ERROR);
+            error.setTitle("Delete trip");
+            error.setHeaderText(null);
+            error.setContentText("The trip could not be deleted. Please try again.");
+            error.showAndWait();
+            return;
+        }
+
+        for (Fish fish : trip.getFish())
+        {
+            if (fish.hasPhoto()) photoStore.delete(fish.getPhotoName());
+        }
+
+        refresh();
     }
 }

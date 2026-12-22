@@ -6,16 +6,24 @@ import java.util.ArrayList;
 
 public class Trip
 {
+    private final int id;           // 0 until the trip has been saved
     private final String location;
     private final LocalDate date;
     private final List<Fish> fish;
     private final Spot spot;
 
 
+    // A new trip that hasn't been saved yet
     public Trip(String location, LocalDate date, Spot spot) {
+        this(0, location, date, spot);
+    }
+
+    // A saved trip, which has an id from storage
+    public Trip(int id, String location, LocalDate date, Spot spot) {
 
         dataValidation(location,date);
 
+        this.id = id;
         this.location = location.strip();
         this.date = date;
         this.fish = new ArrayList<>();
@@ -36,6 +44,16 @@ public class Trip
         if(newFish == null) throw new IllegalArgumentException("Fish is missing");
         fish.add(newFish);
     }
+
+    // The same trip, with the id that storage gave it
+    public Trip withId(int newId)
+    {
+        Trip copy = new Trip(newId, location, date, spot);
+        copy.fish.addAll(fish);
+        return copy;
+    }
+
+    public int getId(){return id;}
 
     public String getLocation(){return location;}
 
