@@ -1,25 +1,32 @@
 package screens;
+import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import model.*;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import storage.PhotoStore;
+
+import java.io.File;
 
 public class MyTripScreen
 {
     private final FishingLog fishingLog;
+    private final PhotoStore photoStore;
     private final ObservableList<Trip> trips = FXCollections.observableArrayList();
 
-    public MyTripScreen(FishingLog fishingLog)
+    public MyTripScreen(FishingLog fishingLog, PhotoStore photoStore)
     {
         this.fishingLog = fishingLog;
+        this.photoStore = photoStore;
     }
 
     public void refresh()
@@ -122,6 +129,22 @@ public class MyTripScreen
         tblFish.getColumns().add(colBait);
         colBait.setPrefWidth(100);
 
+        // ---------------------------------- FISH PHOTO ----------------------------
+
+        ImageView imgFish = new ImageView();
+        imgFish.setFitWidth(200);
+        imgFish.setFitHeight(150);
+        imgFish.setPreserveRatio(true);
+
+        Label lblPhotoStatus = new Label("No photo");
+
+        StackPane photoBox = new StackPane(imgFish, lblPhotoStatus);
+        photoBox.setPrefSize(200, 150);
+        photoBox.setMinSize(200, 150);
+        photoBox.setStyle("-fx-border-color: lightgray;");
+
+        HBox fishAndPhoto = new HBox(10, tblFish, photoBox);
+
         //------------------- Listener --------------------
 
         tblTrip.getSelectionModel().selectedItemProperty().addListener(
@@ -131,19 +154,56 @@ public class MyTripScreen
                         lblDetailsLocation.setText("Location: " + location);
                         lblDetailsDate.setText("Date: " + newTrip.getDate());
                         tripFish.setAll(newTrip.getFish());
+
+                        // Show the first photo right away
+                        for (Fish f : newTrip.getFish())
+                        {
+                            if (f.hasPhoto())
+                            {
+                                tblFish.getSelectionModel().select(f);
+                                break;
+                            }
+                        }
                     }
                 });
 
+        tblFish.getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldFish, newFish) -> {
 
+                    imgFish.setImage(null);
+                    lblPhotoStatus.setText("No photo");
 
+                    if (newFish == null || !newFish.hasPhoto())
+                    {
+                        return;
+                    }
 
+                    File file = photoStore.getFile(newFish.getPhotoName());
+
+                    if (!file.exists())
+                    {
+                        lblPhotoStatus.setText("Photo file missing");
+                        return;
+                    }
+
+                    Image image = new Image(file.toURI().toString(), 200, 150, true, true);
+
+                    if (image.isError())
+                    {
+                        lblPhotoStatus.setText("Photo could not be opened");
+                        return;
+                    }
+
+                    imgFish.setImage(image);
+                    lblPhotoStatus.setText("");
+                });
 
         // ----------------------- Detail box layout ---------------------
 
         VBox detailsBox = new VBox(5);
         detailsBox.setStyle("-fx-border-color: gray; -fx-padding: 10;");
         detailsBox.getChildren().addAll(
-                lblDetailsTitle, lblDetailsLocation, lblDetailsDate,tblFish
+                lblDetailsTitle, lblDetailsLocation, lblDetailsDate,fishAndPhoto
         );
 
 
