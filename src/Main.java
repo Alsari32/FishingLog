@@ -19,7 +19,7 @@ public class Main extends Application {
 
     @Override
     public void start(Stage stage) {
-        JsonLogStorage storage = new JsonLogStorage(Path.of("log.json"));
+        LogStorage storage = new DatabaseLogStorage(Path.of("fishinglog.db"));
         FishingLog fishingLog = new FishingLog(storage);
         PhotoStore photoStore = new PhotoStore(Path.of("photos"));
 
