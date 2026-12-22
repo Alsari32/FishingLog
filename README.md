@@ -5,7 +5,7 @@ A desktop app for keeping track of fishing trips, built with Java and JavaFX. I 
 ## What it does
 
 - **Add Trip:** enter a location and date, then add each fish you caught (species, weight, size and bait) with an optional photo. You can also pick the exact spot on a map.
-- **My Trips:** see your saved trips, click one to see its fish, then click a fish to see its photo
+- **My Trips:** see your saved trips, click one to see its fish, then click a fish to see its photo. You can also edit or delete a trip.
 - **Map search:** type a place name and press Enter to jump there, then click your exact spot
 - **Stats:** see your total fish, best location and best bait, plus a map with a dot for every trip that has a spot
 - Saves your trips to a SQLite database, so they're still there the next time you open the app
@@ -31,6 +31,7 @@ A desktop app for keeping track of fishing trips, built with Java and JavaFX. I 
 - JavaFX 21.0.6
 - SQLite, through sqlite-jdbc 3.55.0.0
 - Gson 2.10.1
+- JUnit 5.12.1 for the tests
 - Gluon Maps 2.0.0-ea+6 (with Gluon Attach 4.0.11)
 - Map data from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
 - Place search by OpenStreetMap's [Nominatim](https://nominatim.org/)
@@ -41,12 +42,12 @@ A desktop app for keeping track of fishing trips, built with Java and JavaFX. I 
 |---|---|
 | `Fish`, `Trip`, `Species`, `Spot` | The data. A trip has a list of fish and can have a spot. |
 | `FishingLog` | Holds the trips |
-| `LogStorage` | Interface for saving and loading |
+| `LogStorage` | Interface for loading trips and for adding, editing and deleting one |
 | `DatabaseLogStorage` | Saves and loads the trips in the SQLite database. This is what the app uses. |
 | `JsonLogStorage` | The earlier JSON version, still in the project |
 | `PhotoStore` | Copies fish photos into the `photos` folder |
 | `Stats` | Works out the totals, best location and best bait |
-| `AddTripScreen`, `MyTripScreen`, `StatsScreen` | The three screens |
+| `AddTripScreen`, `MyTripScreen`, `StatsScreen` | The three screens. `AddTripScreen` is also the form for editing a trip. |
 | `MapPicker` | The map window where you click your spot |
 | `MapSearch` | Looks up a place name and returns where it is |
 | `SearchOffException` | Tells the app that search has been turned off |
@@ -69,6 +70,16 @@ These steps are for Windows with IntelliJ IDEA and JDK 17 or newer. The JavaFX f
 Your trips are saved in `fishinglog.db` in the folder the app runs from, and fish photos are copied into a `photos` folder next to it. Both are created for you.
 
 If you used an older version, your trips in `log.json` aren't moved into the database automatically.
+
+## Tests
+
+The tests are in the `test` folder. They cover adding, editing and deleting trips, and check that a trip the app can't read, or a save that fails, never costs you any data. They use temporary files, so they don't touch your real trips.
+
+To run them in IntelliJ:
+
+1. Right-click the `test` folder and choose **Mark Directory as > Test Sources Root**.
+2. In **Project Structure > Libraries**, add the `.jar` file in `test-lib`.
+3. Right-click the `test` folder and choose **Run 'All Tests'**.
 
 Copyright (C) 2026 Mutasem Alsari. Licensed under GPL-3.0; see LICENSE.
  
