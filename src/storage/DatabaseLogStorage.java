@@ -65,6 +65,47 @@ public class DatabaseLogStorage implements LogStorage
         }
     }
 
+    @Override
+    public void addTrip(Trip trip)
+    {
+        try (Connection connection = DriverManager.getConnection(url))
+        {
+            createTables(connection);
+            connection.setAutoCommit(false);   // start a transaction
+
+            try
+            {
+                int tripId = nextTripId(connection);
+                insertTrip(connection, tripId, trip);
+
+                for (Fish fish : trip.getFish())
+                {
+                    insertFish(connection, tripId, fish);
+                }
+                connection.commit();
+            }
+            catch (SQLException e)
+            {
+                connection.rollback();
+                throw e;
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new UncheckedIOException("Could not save your trip", new IOException(e));
+        }
+    }
+
+    private int nextTripId(Connection connection) throws SQLException
+    {
+        try (Statement statement = connection.createStatement();
+             ResultSet row = statement.executeQuery("SELECT MAX(id) FROM trips"))
+        {
+            row.next();
+            return row.getInt(1) + 1;
+        }
+    }
+
     private void deleteAll(Connection connection) throws SQLException
     {
         try (Statement statement = connection.createStatement())
@@ -73,6 +114,8 @@ public class DatabaseLogStorage implements LogStorage
             statement.execute("DELETE FROM trips");
         }
     }
+
+
 
     private void insertTrip(Connection connection, int tripId, Trip trip) throws SQLException
     {

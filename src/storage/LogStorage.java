@@ -7,4 +7,6 @@ public interface LogStorage
 
     List<Trip> load();
 
+    void addTrip(Trip trip);
+
 }

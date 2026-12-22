@@ -116,6 +116,14 @@ public class JsonLogStorage implements LogStorage
     }
 
     @Override
+    public void addTrip(Trip trip)
+    {
+        List<Trip> trips = new ArrayList<>(load());
+        trips.add(trip);
+        save(trips);
+    }
+
+    @Override
     public void save(List<Trip> trips) {
         JsonArray allTrips = new JsonArray();
 
