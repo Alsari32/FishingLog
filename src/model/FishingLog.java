@@ -31,7 +31,7 @@ public class FishingLog
         trips.add(newTrip);
 
         try {
-            storage.save(List.copyOf(trips));
+            storage.addTrip(newTrip);
         }
         catch (UncheckedIOException e)
         {
