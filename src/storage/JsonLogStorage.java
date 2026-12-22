@@ -21,20 +21,11 @@ public class JsonLogStorage implements LogStorage
     @Override
     public List<Trip> load()
     {
-        if(!Files.exists(file))
-        {
-            return List.of();
-        }
-
         List<Trip> loadedTrips = new ArrayList<>();
 
         try
         {
-            String text = Files.readString(file);
-
-            JsonArray allTrips = JsonParser.parseString(text).getAsJsonArray();
-
-            for (JsonElement element : allTrips)
+            for (JsonElement element : readTrips())
             {
                 try
                 {
@@ -63,6 +54,73 @@ public class JsonLogStorage implements LogStorage
 
         return loadedTrips;
 
+    }
+
+    // Every trip in the file, including ones that can't be turned into a Trip
+    private JsonArray readTrips() throws IOException
+    {
+        if(!Files.exists(file))
+        {
+            return new JsonArray();
+        }
+
+        JsonArray allTrips = JsonParser.parseString(Files.readString(file)).getAsJsonArray();
+
+        // Files from older versions have no ids, so number those trips here
+        int nextId = nextTripId(allTrips);
+
+        for (JsonElement element : allTrips)
+        {
+            if (element.isJsonObject() && idOf(element) == 0)
+            {
+                element.getAsJsonObject().addProperty("id", nextId);
+                nextId++;
+            }
+        }
+
+        return allTrips;
+    }
+
+    private int nextTripId(JsonArray allTrips)
+    {
+        int highest = 0;
+
+        for (JsonElement element : allTrips)
+        {
+            highest = Math.max(highest, idOf(element));
+        }
+
+        return highest + 1;
+    }
+
+    // 0 means the trip has no id
+    private int idOf(JsonElement element)
+    {
+        if (!element.isJsonObject() || !element.getAsJsonObject().has("id")) return 0;
+
+        try
+        {
+            return element.getAsJsonObject().get("id").getAsInt();
+        }
+        catch (RuntimeException e)
+        {
+            return 0;
+        }
+    }
+
+    private int findTrip(JsonArray allTrips, int tripId)
+    {
+        for (int i = 0; i < allTrips.size(); i++)
+        {
+            if (idOf(allTrips.get(i)) == tripId) return i;
+        }
+
+        return -1;
+    }
+
+    private void writeTrips(JsonArray allTrips) throws IOException
+    {
+        Files.writeString(file, new GsonBuilder().setPrettyPrinting().create().toJson(allTrips));
     }
 
     private Fish jsonToFish(JsonObject fishObject)
@@ -101,7 +159,7 @@ public class JsonLogStorage implements LogStorage
             spot = new Spot(latitude,longitude);
         }
 
-        Trip trip = new Trip(location, date,spot);
+        Trip trip = new Trip(idOf(tripObject), location, date, spot);
 
         JsonArray fishArray = tripObject.get("fish").getAsJsonArray();
 
@@ -116,11 +174,60 @@ public class JsonLogStorage implements LogStorage
     }
 
     @Override
-    public void addTrip(Trip trip)
+    public int addTrip(Trip trip)
     {
-        List<Trip> trips = new ArrayList<>(load());
-        trips.add(trip);
-        save(trips);
+        try
+        {
+            JsonArray allTrips = readTrips();
+            int tripId = nextTripId(allTrips);
+
+            allTrips.add(tripToJson(trip.withId(tripId)));
+            writeTrips(allTrips);
+            return tripId;
+        }
+        catch (IOException e)
+        {
+            throw new UncheckedIOException("Could not save your trip", e);
+        }
+    }
+
+    @Override
+    public void updateTrip(Trip trip)
+    {
+        try
+        {
+            JsonArray allTrips = readTrips();
+            int index = findTrip(allTrips, trip.getId());
+
+            if (index == -1) throw new IOException("Trip " + trip.getId() + " is not in the file");
+
+            allTrips.set(index, tripToJson(trip));
+            writeTrips(allTrips);
+        }
+        catch (IOException e)
+        {
+            throw new UncheckedIOException("Could not save your changes", e);
+        }
+    }
+
+    @Override
+    public void deleteTrip(int tripId)
+    {
+        try
+        {
+            JsonArray allTrips = readTrips();
+            int index = findTrip(allTrips, tripId);
+
+            if (index != -1)
+            {
+                allTrips.remove(index);
+                writeTrips(allTrips);
+            }
+        }
+        catch (IOException e)
+        {
+            throw new UncheckedIOException("Could not delete your trip", e);
+        }
     }
 
     @Override
@@ -133,14 +240,10 @@ public class JsonLogStorage implements LogStorage
 
         }
 
-
-           String text = new GsonBuilder().setPrettyPrinting().create().toJson(allTrips);
-
         try
         {
             //creates log.json
-            Files.writeString(file,text);
-
+            writeTrips(allTrips);
         }
         catch (IOException e)
         {
@@ -169,6 +272,12 @@ public class JsonLogStorage implements LogStorage
     private JsonObject tripToJson(Trip trip)
     {
         JsonObject tripObject = new JsonObject();
+
+        // A trip that was never saved has no id to write
+        if (trip.getId() != 0)
+        {
+            tripObject.addProperty("id", trip.getId());
+        }
 
         tripObject.addProperty("location", trip.getLocation());
         tripObject.addProperty("date", trip.getDate().toString());

@@ -66,7 +66,7 @@ public class DatabaseLogStorage implements LogStorage
     }
 
     @Override
-    public void addTrip(Trip trip)
+    public int addTrip(Trip trip)
     {
         try (Connection connection = DriverManager.getConnection(url))
         {
@@ -83,6 +83,7 @@ public class DatabaseLogStorage implements LogStorage
                     insertFish(connection, tripId, fish);
                 }
                 connection.commit();
+                return tripId;
             }
             catch (SQLException e)
             {
@@ -93,6 +94,65 @@ public class DatabaseLogStorage implements LogStorage
         catch (SQLException e)
         {
             throw new UncheckedIOException("Could not save your trip", new IOException(e));
+        }
+    }
+
+    @Override
+    public void updateTrip(Trip trip)
+    {
+        try (Connection connection = DriverManager.getConnection(url))
+        {
+            createTables(connection);
+            connection.setAutoCommit(false);   // start a transaction
+
+            try
+            {
+                updateTripRow(connection, trip);
+
+                // Swap this trip's old fish for its new ones
+                deleteFish(connection, trip.getId());
+
+                for (Fish fish : trip.getFish())
+                {
+                    insertFish(connection, trip.getId(), fish);
+                }
+                connection.commit();
+            }
+            catch (SQLException e)
+            {
+                connection.rollback();
+                throw e;
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new UncheckedIOException("Could not save your changes", new IOException(e));
+        }
+    }
+
+    @Override
+    public void deleteTrip(int tripId)
+    {
+        try (Connection connection = DriverManager.getConnection(url))
+        {
+            createTables(connection);
+            connection.setAutoCommit(false);   // start a transaction
+
+            try
+            {
+                deleteFish(connection, tripId);
+                deleteTripRow(connection, tripId);
+                connection.commit();
+            }
+            catch (SQLException e)
+            {
+                connection.rollback();
+                throw e;
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new UncheckedIOException("Could not delete your trip", new IOException(e));
         }
     }
 
@@ -115,7 +175,52 @@ public class DatabaseLogStorage implements LogStorage
         }
     }
 
+    private void deleteTripRow(Connection connection, int tripId) throws SQLException
+    {
+        try (PreparedStatement statement = connection.prepareStatement("DELETE FROM trips WHERE id = ?"))
+        {
+            statement.setInt(1, tripId);
+            statement.executeUpdate();
+        }
+    }
 
+    private void deleteFish(Connection connection, int tripId) throws SQLException
+    {
+        try (PreparedStatement statement = connection.prepareStatement("DELETE FROM fish WHERE trip_id = ?"))
+        {
+            statement.setInt(1, tripId);
+            statement.executeUpdate();
+        }
+    }
+
+    private void updateTripRow(Connection connection, Trip trip) throws SQLException
+    {
+        String sql = "UPDATE trips SET location = ?, date = ?, latitude = ?, longitude = ? WHERE id = ?";
+
+        try (PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setString(1, trip.getLocation());
+            statement.setString(2, trip.getDate().toString());
+
+            if (trip.hasSpot())
+            {
+                statement.setDouble(3, trip.getSpot().getLatitude());
+                statement.setDouble(4, trip.getSpot().getLongitude());
+            }
+            else
+            {
+                statement.setNull(3, Types.REAL);
+                statement.setNull(4, Types.REAL);
+            }
+
+            statement.setInt(5, trip.getId());
+
+            if (statement.executeUpdate() == 0)
+            {
+                throw new SQLException("Trip " + trip.getId() + " is not in the database");
+            }
+        }
+    }
 
     private void insertTrip(Connection connection, int tripId, Trip trip) throws SQLException
     {
@@ -206,7 +311,7 @@ public class DatabaseLogStorage implements LogStorage
             spot = new Spot(row.getDouble("latitude"), row.getDouble("longitude"));
         }
 
-        return new Trip(location, date, spot);
+        return new Trip(row.getInt("id"), location, date, spot);
     }
 
     private void loadFish(Connection connection, int tripId, Trip trip) throws SQLException

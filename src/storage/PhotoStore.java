@@ -53,6 +53,20 @@ public class PhotoStore
         return newName;
     }
 
+    // Deletes the app's copy only, never the photo it was copied from
+    public void delete(String name)
+    {
+        try
+        {
+            Files.deleteIfExists(getFile(name).toPath());
+        }
+        catch (IOException e)
+        {
+            // The trip is already saved, so a leftover photo isn't worth stopping for
+            System.out.println("Photo could not be deleted " + e);
+        }
+    }
+
     public File getFile(String name)
     {
         if (name == null) throw new IllegalArgumentException("Photo name is missing");
