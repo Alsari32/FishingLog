@@ -1,14 +1,14 @@
 # FishingLog
 
-A desktop app for keeping track of fishing trips, built with Java and JavaFX. I started it to practice object-oriented design, and it's also my Java class final project.
+A desktop app for keeping track of fishing trips, built with Java and JavaFX. I started it to practice object-oriented design, and it was also my Java class final project.
 
 ## What it does
 
-- **Add Trip:** enter a location and date, then add each fish you caught (species, weight, size and bait). You can also pick the exact spot on a map.
-- **My Trips:** see your saved trips and click one to see its fish
+- **Add Trip:** enter a location and date, then add each fish you caught (species, weight, size and bait) with an optional photo. You can also pick the exact spot on a map.
+- **My Trips:** see your saved trips, click one to see its fish, then click a fish to see its photo
 - **Map search:** type a place name and press Enter to jump there, then click your exact spot
 - **Stats:** see your total fish, best location and best bait, plus a map with a dot for every trip that has a spot
-- Saves your trips to a JSON file, so they're still there the next time you open the app
+- Saves your trips to a SQLite database, so they're still there the next time you open the app
 - Checks your input and shows a message when something is wrong. Weight has to be 0.1 to 200 lbs and size 6 to 80 inches.
 
 ## Screenshots
@@ -20,7 +20,7 @@ A desktop app for keeping track of fishing trips, built with Java and JavaFX. I 
 ![Map window for picking a fishing spot](screenshots/pick-spot.png)
 
 ### My Trips
-![List of saved trips](screenshots/my-trips.png)
+![Saved trips with the selected fish's photo](screenshots/my-trips.png)
 
 ### Stats
 ![Stats cards and a map of fishing spots](screenshots/stats.png)
@@ -29,6 +29,7 @@ A desktop app for keeping track of fishing trips, built with Java and JavaFX. I 
 
 - Java
 - JavaFX 21.0.6
+- SQLite, through sqlite-jdbc 3.55.0.0
 - Gson 2.10.1
 - Gluon Maps 2.0.0-ea+6 (with Gluon Attach 4.0.11)
 - Map data from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
@@ -41,7 +42,9 @@ A desktop app for keeping track of fishing trips, built with Java and JavaFX. I 
 | `Fish`, `Trip`, `Species`, `Spot` | The data. A trip has a list of fish and can have a spot. |
 | `FishingLog` | Holds the trips |
 | `LogStorage` | Interface for saving and loading |
-| `JsonLogStorage` | Saves and loads the trips as JSON |
+| `DatabaseLogStorage` | Saves and loads the trips in the SQLite database. This is what the app uses. |
+| `JsonLogStorage` | The earlier JSON version, still in the project |
+| `PhotoStore` | Copies fish photos into the `photos` folder |
 | `Stats` | Works out the totals, best location and best bait |
 | `AddTripScreen`, `MyTripScreen`, `StatsScreen` | The three screens |
 | `MapPicker` | The map window where you click your spot |
@@ -63,7 +66,9 @@ These steps are for Windows with IntelliJ IDEA and JDK 17 or newer. The JavaFX f
 5. Add these VM options: `--module-path lib --add-modules javafx.controls`
 6. Run it.
 
-Your trips are saved in `log.json` in the folder the app runs from. The file is created when you save your first trip.
+Your trips are saved in `fishinglog.db` in the folder the app runs from, and fish photos are copied into a `photos` folder next to it. Both are created for you.
+
+If you used an older version, your trips in `log.json` aren't moved into the database automatically.
 
 Copyright (C) 2026 Mutasem Alsari. Licensed under GPL-3.0; see LICENSE.
  
