@@ -22,6 +22,9 @@ A desktop app for keeping track of fishing trips, built with Java and JavaFX. I 
 ### My Trips
 ![Saved trips with the selected fish's photo](screenshots/my-trips.png)
 
+### Edit a trip
+![Edit Trip screen with a saved trip filled in](screenshots/edit-trip.png)
+
 ### Stats
 ![Stats cards and a map of fishing spots](screenshots/stats.png)
 
