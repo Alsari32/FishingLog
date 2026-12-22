@@ -22,14 +22,25 @@ public class AddTripScreen
 {
     private final FishingLog fishingLog;
     private final PhotoStore photoStore;
+    private final Trip editingTrip;      // null when adding a new trip
+    private final Runnable onEditDone;
     private final Label lblError = new Label();
     private Spot pickedSpot;
     private File chosenPhoto;
 
+    // For adding a new trip
     public AddTripScreen(FishingLog fishingLog, PhotoStore photoStore)
+    {
+        this(fishingLog, photoStore, null, null);
+    }
+
+    // For editing a saved trip. onEditDone runs after Save Changes or Cancel.
+    public AddTripScreen(FishingLog fishingLog, PhotoStore photoStore, Trip editingTrip, Runnable onEditDone)
     {
         this.fishingLog = fishingLog;
         this.photoStore = photoStore;
+        this.editingTrip = editingTrip;
+        this.onEditDone = onEditDone;
     }
 
     public VBox getView()
@@ -103,6 +114,8 @@ public class AddTripScreen
         Button btnSaveTrip = new Button("Save Trip");
         btnSaveTrip.setStyle("-fx-background-color: #2f6fed; -fx-text-fill: white; "
                 + "-fx-font-weight: bold; -fx-padding: 8 24;");
+
+        HBox saveRow = new HBox(10, btnSaveTrip);
 
         // ---------------- TABLE ----------------------
 
@@ -272,6 +285,14 @@ public class AddTripScreen
                     }
                 }
 
+                if (editingTrip != null)
+                {
+                    fishingLog.updateTrip(trip.withId(editingTrip.getId()));
+                    deleteRemovedPhotos(trip);
+                    onEditDone.run();
+                    return;
+                }
+
                 fishingLog.addTrip(trip);
 
                 //Clear form
@@ -304,16 +325,48 @@ public class AddTripScreen
         });
 
 
+        // --------------------- EDITING A SAVED TRIP -------------------
+
+        if (editingTrip != null)
+        {
+            lblTitle.setText("Edit Trip");
+            btnSaveTrip.setText("Save Changes");
+
+            txtLocation.setText(editingTrip.getLocation());
+            datePicker.setValue(editingTrip.getDate());
+            pendingFish.setAll(editingTrip.getFish());
+
+            pickedSpot = editingTrip.getSpot();
+            if (pickedSpot != null) lblSpot.setText("Spot picked");
+
+            Button btnCancel = new Button("Cancel");
+            btnCancel.setStyle("-fx-padding: 8 24;");
+            btnCancel.setOnAction(actionEvent -> onEditDone.run());
+            saveRow.getChildren().add(btnCancel);
+        }
+
         //-----------------------   LAYOUT -----------------
 
         VBox fishBox = new VBox(10, lblFishTitle, fishRow, fishButtons, tblFish);
         fishBox.setStyle("-fx-background-color: white; -fx-border-color: lightgray; "
                 + "-fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 10;");
 
-        VBox layout = new VBox(10, lblTitle, tripRow, fishBox,spotRow ,lblError, btnSaveTrip);
+        VBox layout = new VBox(10, lblTitle, tripRow, fishBox,spotRow ,lblError, saveRow);
         layout.setStyle("-fx-padding: 15;");
         layout.setAlignment(Pos.TOP_LEFT);
         return layout;
+    }
+
+    // Photos of fish that were taken off the trip aren't needed any more
+    private void deleteRemovedPhotos(Trip changedTrip)
+    {
+        for (Fish fish : editingTrip.getFish())
+        {
+            if (fish.hasPhoto() && !changedTrip.getFish().contains(fish))
+            {
+                photoStore.delete(fish.getPhotoName());
+            }
+        }
     }
 
     private void showError(String message)

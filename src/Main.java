@@ -74,6 +74,12 @@ public class Main extends Application {
             root.setCenter(myTripView);
         });
 
+        // Editing opens its own copy of the form, then goes back to My Trips
+        myTripScreen.setOnEdit(trip -> {
+            AddTripScreen editScreen = new AddTripScreen(fishingLog, photoStore, trip, btnMyTrips::fire);
+            root.setCenter(editScreen.getView());
+        });
+
         btnStats.setOnAction(e -> {
             statsScreen.refresh();
             root.setCenter(statsView);
